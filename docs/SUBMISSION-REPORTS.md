@@ -8,7 +8,7 @@ The report contains only what the platform needs: title, asset, endpoint,
 severity/CVSS, platform selectors (CWE, VRT, asset type, CVSS version,
 severity method), summary, prerequisites, root cause, numbered steps, raw
 requests, impact, remediation, and evidence filenames. It never contains
-Suijin internal ids, EXP ids, chat/engagement names, or audit paths.
+Ziso internal ids, EXP ids, chat/engagement names, or audit paths.
 
 Metadata lives in `swarm.db:finding_submission_meta` and is seeded when a
 catalogued finding is recorded; old rows are derived on export. Common

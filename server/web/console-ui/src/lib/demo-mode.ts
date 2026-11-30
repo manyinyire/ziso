@@ -1,10 +1,10 @@
 /**
- * SUIJIN DEMO MODE — the whole frontend renders with fake data, no engine.
+ * ZISO DEMO MODE — the whole frontend renders with fake data, no engine.
  *
  * Intercepted at the single transport choke point (`localControlFetch` in
- * api.ts). Every `/api/...` GET here returns a plausible Suijin payload;
+ * api.ts). Every `/api/...` GET here returns a plausible Ziso payload;
  * non-GETs return `{ok:true}`. Delete this file + its import when the real
- * Suijin backend lands.
+ * Ziso backend lands.
  *
  * NOTE: demo targets/findings use example.com only (engagement
  * confidentiality applies to demo artifacts too).
@@ -19,7 +19,7 @@ const PLATFORM = { os: "darwin", pathStyle: "posix" };
 
 export const DEMO_DESCRIPTOR = {
   id: "local",
-  name: "suijin",
+  name: "ziso",
   transport: "local",
   status: "connected",
   protocolVersion: 1,
@@ -32,7 +32,7 @@ const DEMO_HANDSHAKE = {
   engineId: "local",
   capabilities: CAPABILITIES,
   platform: PLATFORM,
-  serverInstanceId: "suijin-demo",
+  serverInstanceId: "ziso-demo",
 };
 
 const now = Date.now();
@@ -95,13 +95,13 @@ const DEMO_SNAPSHOT = {
   session: DEMO_SESSION, title: "new swarm", cursor: 0,
   messages: [], events: [], pendingDecisions: [], workers: [], queuedMessages: [],
   runtime: null, scope: null,
-  scopeEnforcement: { enabled: false, projectPath: "suijin" },
-  workspacePath: "suijin workspace",
+  scopeEnforcement: { enabled: false, projectPath: "ziso" },
+  workspacePath: "ziso workspace",
   usage: { inputTokens: 0, outputTokens: 0 },
 };
 
 const demoProviders = [
-  { id: "z-ai", label: "Z.ai", methods: ["api-key"], configured: true, source: "env", connectionIdentity: "demo-zai", diagnostics: [], accounts: [{ accountId: "demo", kind: "api-key", active: true, label: "suijin plan", status: "active" }], auth: { phase: "connected", message: "connected", lines: [], verificationUrl: null, userCode: null, available: true }, configuration: { model: "glm-5.3-flash" } },
+  { id: "z-ai", label: "Z.ai", methods: ["api-key"], configured: true, source: "env", connectionIdentity: "demo-zai", diagnostics: [], accounts: [{ accountId: "demo", kind: "api-key", active: true, label: "ziso plan", status: "active" }], auth: { phase: "connected", message: "connected", lines: [], verificationUrl: null, userCode: null, available: true }, configuration: { model: "glm-5.3-flash" } },
   { id: "anthropic", label: "Anthropic", methods: ["api-key", "oauth"], configured: false, source: null, diagnostics: [], accounts: [], auth: { phase: "unconfigured", message: "no credential", lines: [], verificationUrl: null, userCode: null, available: true } },
   { id: "openai", label: "OpenAI", methods: ["api-key", "oauth"], configured: false, source: null, diagnostics: [], accounts: [], auth: { phase: "unconfigured", message: "no credential", lines: [], verificationUrl: null, userCode: null, available: true } },
   { id: "google", label: "Google", methods: ["oauth"], configured: false, source: null, diagnostics: [], accounts: [], auth: { phase: "unconfigured", message: "no credential", lines: [], verificationUrl: null, userCode: null, available: true } },
@@ -133,12 +133,12 @@ const demoSkills = {
   ],
   mounts: [],
   diagnostics: [],
-  workspacePath: "suijin workspace",
+  workspacePath: "ziso workspace",
 };
 
 const demoPlugins = {
   executionProfile: "local",
-  registry: { url: "suijin-local", available: false, error: null },
+  registry: { url: "ziso-local", available: false, error: null },
   items: [
     { id: "plugin-transport-guards", kind: "plugin", name: "transport guards", version: "1.4.0", description: "scope/method/rate enforced at the HTTP session layer", capabilities: ["transport"], signature: "verified", state: "active", loaded: true, error: null },
     { id: "plugin-mesh-bridge", kind: "plugin", name: "mesh bridge", version: "1.2.0", description: "gc.log ↔ mesh chat without echo loops", capabilities: ["mesh"], signature: "verified", state: "active", loaded: true, error: null },
@@ -215,20 +215,20 @@ export function demoResponse(path: string, method = "GET"): unknown {
   if (/^\/api\/scans\/[^/]+\/findings$/.test(url)) return { scan: DEMO_DASHBOARD.scans[0], findings: [finding], groups: [demoGroup] };
   if (url === "/api/work") return [];
   if (url === "/api/events/recent") return { events: [] };
-  if (/^\/api\/finding-family\//.test(url)) return { consoleCommand: "suijin ledger", fingerprint: demoGroup.fingerprint, case: DEMO_DASHBOARD.cases[0], latest: finding, rows: [finding], workflow, workItems: [], artifacts: [] };
+  if (/^\/api\/finding-family\//.test(url)) return { consoleCommand: "ziso ledger", fingerprint: demoGroup.fingerprint, case: DEMO_DASHBOARD.cases[0], latest: finding, rows: [finding], workflow, workItems: [], artifacts: [] };
   if (url === "/api/console/sessions" && get) return { sessions: [] };
   if (/^\/api\/console\/sessions\/[^/]+$/.test(url)) return { snapshot: DEMO_SNAPSHOT };
   if (/^\/api\/console\/sessions\/[^/]+\/events$/.test(url)) return { events: [], cursor: 0, gap: false };
   if (url === "/api/console/saved") return { sessions: [] };
   if (url === "/api/console/providers") return { providers: demoProviders, preference: { providerId: "z-ai", model: "glm-5.3-flash", connectionIdentity: "demo-zai" } };
   if (url === "/api/console/models") return demoModels;
-  if (url === "/api/console/project") return { path: "suijin workspace", name: "Suijin", git: { branch: "main", dirty: false, root: "suijin", error: null } };
+  if (url === "/api/console/project") return { path: "ziso workspace", name: "Ziso", git: { branch: "main", dirty: false, root: "ziso", error: null } };
   if (url === "/api/skills") return demoSkills;
   if (/^\/api\/skills\/[^/]+$/.test(url)) return { ...demoSkills.skills[0], content: "# recon-sweep\n\nsubfinder → httpx → nuclei surface pass.", files: [] };
   if (url.includes("/console/settings")) return demoSettings;
   if (url.includes("/console/plugins")) return demoPlugins;
-  if (url.includes("/console/themes")) return { active: "dark", themes: [{ name: "dark", label: "Suijin dark", description: "abyss teal", mode: "dark", palette: {} }] };
-  if (url.includes("/console/checks")) return { project: "suijin", checks: [] };
+  if (url.includes("/console/themes")) return { active: "dark", themes: [{ name: "dark", label: "Ziso dark", description: "abyss teal", mode: "dark", palette: {} }] };
+  if (url.includes("/console/checks")) return { project: "ziso", checks: [] };
   if (url.includes("/team")) return { enabled: false, user: null, members: [] };
   return {};
 }

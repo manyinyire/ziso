@@ -4,18 +4,9 @@
 
 **Do not open a public issue for security vulnerabilities.**
 
-Report vulnerabilities privately to the maintainers:
-
-- **Email**: [jiangwilliam30@gmail.com] (primary)
-- **GitHub**: Use the "Report a vulnerability" button under the Security tab -> "Private vulnerability reporting"
-
-You can expect:
-
-| Timeline | Action |
-|---|---|
-| Within 48h | Acknowledgement of receipt |
-| Within 7 days | Initial triage and severity assessment |
-| Within 30 days | Fix released (sooner for critical issues) |
+Report vulnerabilities privately to the Ziso repository maintainers. Use GitHub's
+"Report a vulnerability" option when private reporting is enabled; otherwise
+request a private contact channel without posting vulnerability details publicly.
 
 ### What to include in a report
 
@@ -27,24 +18,24 @@ You can expect:
 
 ## Security Model
 
-Suijin is a **dual-use offensive/defensive security tool**. It is intended for authorized testing only (see [DISCLAIMER](README.md#legal-disclaimer)). The security model assumes:
+Ziso is a **dual-use offensive/defensive security tool**. It is intended for authorized testing only (see [DISCLAIMER](README.md#legal-disclaimer)). The security model assumes:
 
 - The operator has **explicit authorization** for the target
-- The host running Suijin is **trusted and single-operator**
-- API keys in `suijin/.env` are **never committed** (gitignored)
+- The host running Ziso is **trusted and single-operator**
+- API keys in `ziso/.env` are **never committed** (gitignored)
 
 ### Known accepted risks (by design)
 
 | Risk | Rationale | Mitigation |
 |---|---|---|
 | AI can execute shell commands | Core feature — the agent drives `nmap`, `sqlmap`, etc. | `guardrails.py` blocks destructive patterns (`rm -rf /`, `mkfs`, fork bombs); self-kill protection refuses to kill its own PID |
-| Workspace file writes | Agent needs a scratch area | `workspace.py` confines writes to `suijin_agent/` + `/tmp` allowlist; symlink-resolved boundary checks |
+| Workspace file writes | Agent needs a scratch area | `workspace.py` confines writes to `ziso_agent/` + `/tmp` allowlist; symlink-resolved boundary checks |
 | LLM prompt injection via target content | Tool output enters prompts | `prompt_safety.py` wraps untrusted content with unforgeable boundary markers |
 | Gov/mil/edu targets | Not allowed | `hard_guardrail.py` blocks these domains |
 
 ### Reporting a vulnerability IN the tool
 
-If you discover a vulnerability in a component Suijin depends on (e.g., Flask lab dependency), report it to that project upstream and optionally notify us so we can bump the dependency.
+If you discover a vulnerability in a component Ziso depends on (e.g., Flask lab dependency), report it to that project upstream and optionally notify us so we can bump the dependency.
 
 ## Security CI
 
@@ -52,5 +43,5 @@ Every push runs:
 
 - `pip-audit` — known CVE scan on Python dependencies
 - `ruff` — static analysis
-- pytest — 286 behavioral + integration tests including guardrail verification
-- Coverage gate (30% floor)
+- pytest — behavioral and integration tests including guardrail verification
+- Coverage gate (56% floor)

@@ -23,9 +23,9 @@ describe("JSON inside Markdown", () => {
   });
 
   it("leaves prose alone", () => {
-    const html = render("Suijin is healthy. The coordinator is not running, and no provider has been verified.");
+    const html = render("Ziso is healthy. The coordinator is not running, and no provider has been verified.");
     expect(trees(html)).toBe(0);
-    expect(html).toContain("Suijin is healthy.");
+    expect(html).toContain("Ziso is healthy.");
   });
 
   it("leaves a paragraph alone when JSON is only part of it", () => {

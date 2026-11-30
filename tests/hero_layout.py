@@ -2,7 +2,7 @@
 """The landing's layout, measured — because "it looks right" is not a measurement.
 
 Run against a console that is already up (default http://127.0.0.1:8790, override with
-SUIJIN_WEB_URL):
+ZISO_WEB_URL):
 
     python3 tests/hero_layout.py
 
@@ -13,7 +13,7 @@ element, that there is no horizontal scroll, and that every piece of text meets 
 The three popups are checked the same way.
 
 Exit status is non-zero if any measurement fails. Screenshots land under the temp dir, in
-``suijin-hero-shots/``.
+``ziso-hero-shots/``.
 """
 
 from __future__ import annotations
@@ -25,8 +25,8 @@ import tempfile
 
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("SUIJIN_WEB_URL", "http://127.0.0.1:8790").rstrip("/")
-SHOTS = os.path.join(tempfile.gettempdir(), "suijin-hero-shots")
+BASE = os.environ.get("ZISO_WEB_URL", "http://127.0.0.1:8790").rstrip("/")
+SHOTS = os.path.join(tempfile.gettempdir(), "ziso-hero-shots")
 SIZES = [
     (1920, 1080, "wide"),
     (1600, 1000, "desktop"),
@@ -37,14 +37,14 @@ SIZES = [
 MIN_CONTRAST = 4.5
 # The landing is a chat by default; Mode and Permissions exist only as an engagement.
 CHAT_CONTROLS = [
-    "[data-suijin-home-attach]",
-    "[data-suijin-home-model]",
-    "[data-suijin-home-history]",
-    "[data-suijin-home-submit]",
+    "[data-ziso-home-attach]",
+    "[data-ziso-home-model]",
+    "[data-ziso-home-history]",
+    "[data-ziso-home-submit]",
     '[aria-label="Start a"]',
-    "[data-suijin-home-suggestion]",
+    "[data-ziso-home-suggestion]",
 ]
-ENGAGEMENT_CONTROLS = CHAT_CONTROLS + ["[data-suijin-home-permissions]", '[aria-label="Mode"]']
+ENGAGEMENT_CONTROLS = CHAT_CONTROLS + ["[data-ziso-home-permissions]", '[aria-label="Mode"]']
 
 # Runs inside the landing's document. `root` limits the measurement to one popup when one is open.
 MEASURE = r"""
@@ -75,7 +75,7 @@ MEASURE = r"""
   }));
   const overlapping = [];
   for (let i = 0; i < controls.length; i++) for (let j = i + 1; j < controls.length; j++) if (overlaps(controls[i], controls[j])) overlapping.push(`${controls[i].selector} × ${controls[j].selector}`);
-  const card = scope.querySelector('[data-suijin-home-textarea]')?.closest('.bg-card');
+  const card = scope.querySelector('[data-ziso-home-textarea]')?.closest('.bg-card');
   return {
     viewport: {w: innerWidth, h: innerHeight},
     horizontalScroll: document.documentElement.scrollWidth > innerWidth,
@@ -109,7 +109,7 @@ def main() -> int:
                 lambda message, sink=errors: sink.append(message.text[:160]) if message.type == "error" else None,
             )
             page.goto(f"{BASE}/chats", wait_until="networkidle")
-            page.frame_locator("iframe[data-suijin-hero-frame]").locator("[data-suijin-home-textarea]").wait_for(
+            page.frame_locator("iframe[data-ziso-hero-frame]").locator("[data-ziso-home-textarea]").wait_for(
                 timeout=20000
             )
             page.keyboard.type("layout probe")
@@ -154,7 +154,7 @@ def main() -> int:
                 "chat",
                 f"layout-{tag}-{width}x{height}.png",
             )
-            hero = page.frame_locator("iframe[data-suijin-hero-frame]")
+            hero = page.frame_locator("iframe[data-ziso-hero-frame]")
             hero.locator('[aria-label="Start a"]').click()
             page.wait_for_timeout(400)
             frame.locator("[data-slot=dropdown-menu-item]").get_by_text("Engagement", exact=True).click()
@@ -169,10 +169,10 @@ def main() -> int:
             for name, selector in (
                 ("kind", '[aria-label="Start a"]'),
                 ("mode", '[aria-label="Mode"]'),
-                ("permissions", "[data-suijin-home-permissions]"),
-                ("model", "[data-suijin-home-model]"),
+                ("permissions", "[data-ziso-home-permissions]"),
+                ("model", "[data-ziso-home-model]"),
             ):
-                page.frame_locator("iframe[data-suijin-hero-frame]").locator(selector).click()
+                page.frame_locator("iframe[data-ziso-hero-frame]").locator(selector).click()
                 page.wait_for_timeout(1000 if name == "model" else 400)
                 popup = frame.evaluate(MEASURE, {"selectors": [], "root": "[data-slot=dropdown-menu-content]"})
                 page.screenshot(path=os.path.join(SHOTS, f"layout-{tag}-menu-{name}.png"))

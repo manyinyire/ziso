@@ -107,4 +107,4 @@ If a module is found, use `msf_run` with it. If not, check for alternative explo
 
 ## 7. Configuration
 
-To increase NVD API rate limits, set `nvd_api_key` in the Suijin config (Settings TUI, or config.json). Get a free key at: https://nvd.nist.gov/developers/request-an-api-key
+To increase NVD API rate limits, set `nvd_api_key` in the Ziso config (Settings TUI, or config.json). Get a free key at: https://nvd.nist.gov/developers/request-an-api-key

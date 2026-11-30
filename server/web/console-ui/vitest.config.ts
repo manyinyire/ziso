@@ -1,12 +1,13 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { engineAliases } from "./engine-aliases.ts";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 
 // Browser-app unit tests live in test/ (they previously sat in packages/cli/test/web).
 export default defineConfig({
-  resolve: { alias: { "@": resolve(rootDir, "src") } },
+  resolve: { alias: [...engineAliases, { find: "@", replacement: resolve(rootDir, "src") }] },
   test: {
     include: ["test/**/*.test.ts"],
     testTimeout: 20_000,

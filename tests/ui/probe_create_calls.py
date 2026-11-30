@@ -24,7 +24,7 @@ with sync_playwright() as pw:
     for u, b in posts:
         print(f"  body: {b}")
     # now type + enter
-    comp = page.get_by_placeholder("Ask Suijin")
+    comp = page.get_by_placeholder("Ask Ziso")
     print("composer count:", comp.count())
     if comp.count():
         comp.fill("Probe engagement: fetch the headers of example.com")

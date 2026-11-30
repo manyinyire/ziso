@@ -2,7 +2,7 @@
 """Landing → chat, clicked through in a real browser.
 
 Run against a console that is already up (default http://127.0.0.1:8790, override with
-SUIJIN_WEB_URL):
+ZISO_WEB_URL):
 
     python3 tests/hero_journey.py
 
@@ -13,7 +13,7 @@ leaving anything behind. Read-only endpoints (the model list, the runtime, the s
 real.
 
 Exit status is non-zero if any check fails. Screenshots land under the temp dir, in
-``suijin-hero-shots/``.
+``ziso-hero-shots/``.
 """
 
 from __future__ import annotations
@@ -27,8 +27,8 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("SUIJIN_WEB_URL", "http://127.0.0.1:8790").rstrip("/")
-SHOTS = os.path.join(tempfile.gettempdir(), "suijin-hero-shots")
+BASE = os.environ.get("ZISO_WEB_URL", "http://127.0.0.1:8790").rstrip("/")
+SHOTS = os.path.join(tempfile.gettempdir(), "ziso-hero-shots")
 # A documentation-only name: this session only ever exists inside the stubbed network.
 STUB = "qa-landing-journey"
 STUB2 = STUB + "-engagement"
@@ -172,10 +172,10 @@ def main() -> int:
         page.route("**/api/**", stub)
 
         def hero():
-            return page.frame_locator("iframe[data-suijin-hero-frame]")
+            return page.frame_locator("iframe[data-ziso-hero-frame]")
 
         def composer():
-            return hero().locator("[data-suijin-home-textarea]")
+            return hero().locator("[data-ziso-home-textarea]")
 
         def landing_frame():
             return next(frame for frame in page.frames if "zero/home.html" in frame.url)
@@ -206,7 +206,7 @@ def main() -> int:
         check(
             "typing reaches the composer without a click", composer().input_value() == "Ping from the landing journey"
         )
-        check("send enables once there is a prompt", hero().locator("[data-suijin-home-submit]").is_enabled())
+        check("send enables once there is a prompt", hero().locator("[data-ziso-home-submit]").is_enabled())
         page.keyboard.press("Shift+Enter")
         page.keyboard.type("second line")
         check(
@@ -223,16 +223,16 @@ def main() -> int:
         check(
             "a chat shows no Mode or Permissions selectors",
             hero().locator('[aria-label="Mode"]').count() == 0
-            and hero().locator("[data-suijin-home-permissions]").count() == 0,
+            and hero().locator("[data-ziso-home-permissions]").count() == 0,
         )
         check(
             "a chat reads like a chat",
-            hero().locator("[data-suijin-home-submit]").get_attribute("aria-label") == "Send"
-            and hero().locator("[data-suijin-home-textarea]").get_attribute("aria-label") == "Ask Suijin anything",
+            hero().locator("[data-ziso-home-submit]").get_attribute("aria-label") == "Send"
+            and hero().locator("[data-ziso-home-textarea]").get_attribute("aria-label") == "Ask Ziso anything",
         )
         check("the hero's centre is the quote, no mark (2026-11-28 ruling)",
-              "hacking today" in hero().locator("[data-suijin-home-brand] h1").inner_text()
-              and hero().locator("[data-suijin-home-brand] img").count() == 0)
+              "hacking today" in hero().locator("[data-ziso-home-brand] h1").inner_text()
+              and hero().locator("[data-ziso-home-brand] img").count() == 0)
         hero().locator('[aria-label="Start a"]').click()
         page.wait_for_timeout(400)
         check("the kind menu offers Chat / Engagement", options() == ["Chat", "Engagement"], options())
@@ -240,7 +240,7 @@ def main() -> int:
         page.keyboard.press("Escape")
         page.wait_for_timeout(300)
         composer().fill("Ping from the landing chat")
-        hero().locator("[data-suijin-home-submit]").click()
+        hero().locator("[data-ziso-home-submit]").click()
         page.wait_for_url(f"**/chats/{STUB}", timeout=15000)
         page.wait_for_timeout(600)
         chat_create = captured.get("create") or {}
@@ -270,7 +270,7 @@ def main() -> int:
         check(
             "an Engagement shows Mode and Permissions",
             hero().locator('[aria-label="Mode"]').count() == 1
-            and hero().locator("[data-suijin-home-permissions]").count() == 1,
+            and hero().locator("[data-ziso-home-permissions]").count() == 1,
         )
         composer().fill("Ping from the landing journey\nsecond line")
 
@@ -288,10 +288,10 @@ def main() -> int:
             "Pentest says it needs a scope document",
             landing_frame().get_by_text("Pentest needs a scope document").count() == 1,
         )
-        check("send is blocked without the scope document", hero().locator("[data-suijin-home-submit]").is_disabled())
+        check("send is blocked without the scope document", hero().locator("[data-ziso-home-submit]").is_disabled())
 
         # C — Permissions (0's autonomy slot)
-        hero().locator("[data-suijin-home-permissions]").click()
+        hero().locator("[data-ziso-home-permissions]").click()
         page.wait_for_timeout(400)
         check(
             "Permissions menu lists Recon / Exploitation / Maximum",
@@ -301,7 +301,7 @@ def main() -> int:
         page.screenshot(path=os.path.join(SHOTS, "02-permissions-menu.png"))
         popup().get_by_text("Recon", exact=True).click()
         page.wait_for_timeout(250)
-        check("Recon can be selected", hero().locator("[data-suijin-home-permissions]").inner_text().strip() == "Recon")
+        check("Recon can be selected", hero().locator("[data-ziso-home-permissions]").inner_text().strip() == "Recon")
         page.keyboard.type(" continues")
         check(
             "typing continues in the composer after a menu choice",
@@ -310,7 +310,7 @@ def main() -> int:
         )
 
         # D — attachments
-        hero().locator("[data-suijin-home-file-input]").set_input_files(
+        hero().locator("[data-ziso-home-file-input]").set_input_files(
             [
                 {"name": "scope.md", "mimeType": "text/markdown", "buffer": SCOPE_TEXT.encode()},
                 {"name": "logo.png", "mimeType": "image/png", "buffer": b"\x89PNG\r\n\x1a\n" + b"\0" * 40},
@@ -319,12 +319,12 @@ def main() -> int:
         page.wait_for_timeout(300)
         chips = hero().locator('[aria-label="Attached files"] span.truncate').all_inner_texts()
         check("a text file attaches and a binary is skipped", chips == ["scope.md"], chips)
-        check("the skip is explained", "skipped" in hero().locator("[data-suijin-home-notice]").inner_text())
-        check("the scope document clears the Pentest gate", hero().locator("[data-suijin-home-submit]").is_enabled())
+        check("the skip is explained", "skipped" in hero().locator("[data-ziso-home-notice]").inner_text())
+        check("the scope document clears the Pentest gate", hero().locator("[data-ziso-home-submit]").is_enabled())
         page.screenshot(path=os.path.join(SHOTS, "03-attached.png"))
 
         # E — what the landing hands the console
-        hero().locator("[data-suijin-home-submit]").click()
+        hero().locator("[data-ziso-home-submit]").click()
         page.wait_for_url(f"**/chats/{STUB2}", timeout=15000)
         page.locator("textarea:visible").first.wait_for(timeout=20000)
         page.wait_for_timeout(800)
@@ -355,7 +355,7 @@ def main() -> int:
         check("no other state-changing call is made", not unexpected, unexpected)
         check(
             "the landing is gone and the chat owns the pane",
-            page.locator("iframe[data-suijin-hero-frame]").count() == 0,
+            page.locator("iframe[data-ziso-hero-frame]").count() == 0,
         )
         check(
             "the chat shows the submitted prompt",
@@ -369,17 +369,17 @@ def main() -> int:
         sidebar_link("New engagement").click()
         composer().wait_for(timeout=20000)
         page.wait_for_timeout(500)
-        check("New engagement returns to the landing", page.locator("iframe[data-suijin-hero-frame]").count() == 1)
+        check("New engagement returns to the landing", page.locator("iframe[data-ziso-hero-frame]").count() == 1)
         check(
             "as an Engagement", hero().locator('[aria-label="Start a"]').inner_text().strip().startswith("Engagement")
         )
         check(
             "the persisted selection syncs into the landing (Pentest / Recon)",
             hero().locator('[aria-label="Mode"]').inner_text().strip().startswith("Pentest")
-            and hero().locator("[data-suijin-home-permissions]").inner_text().strip() == "Recon",
+            and hero().locator("[data-ziso-home-permissions]").inner_text().strip() == "Recon",
             (
                 hero().locator('[aria-label="Mode"]').inner_text(),
-                hero().locator("[data-suijin-home-permissions]").inner_text(),
+                hero().locator("[data-ziso-home-permissions]").inner_text(),
             ),
         )
         check("an accepted submit clears the draft", composer().input_value() == "")
@@ -394,14 +394,14 @@ def main() -> int:
         )
 
         # G — History opens the console's chat rail
-        hero().locator("[data-suijin-home-history]").click()
+        hero().locator("[data-ziso-home-history]").click()
         page.wait_for_timeout(500)
         check("History opens the chat rail", page.get_by_role("dialog").count() >= 1)
         page.keyboard.press("Escape")
         page.wait_for_timeout(400)
 
-        # H — 0's prebuilt model catalog, fed by Suijin's model list
-        hero().locator("[data-suijin-home-model]").click()
+        # H — 0's prebuilt model catalog, fed by Ziso's model list
+        hero().locator("[data-ziso-home-model]").click()
         page.wait_for_timeout(1000)
         check("the model menu opens", popup().is_visible())
         rows_before = popup().locator("[data-model-option]").count()
@@ -409,7 +409,7 @@ def main() -> int:
         page.wait_for_timeout(500)
         rows = popup().locator("[data-model-option]").all_inner_texts()
         check(
-            "the catalog lists Suijin's models and filters",
+            "the catalog lists Ziso's models and filters",
             rows_before > 5 and any("glm-4.7" in row for row in rows),
             (rows_before, rows[:3]),
         )
@@ -424,28 +424,28 @@ def main() -> int:
         )
         check(
             "the control shows the new model",
-            hero().locator("[data-suijin-home-model]").inner_text().startswith("glm-4.7"),
-            hero().locator("[data-suijin-home-model]").inner_text(),
+            hero().locator("[data-ziso-home-model]").inner_text().startswith("glm-4.7"),
+            hero().locator("[data-ziso-home-model]").inner_text(),
         )
         check(
             "the effort survives the switch",
-            "high" in hero().locator("[data-suijin-home-model]").inner_text(),
-            hero().locator("[data-suijin-home-model]").inner_text(),
+            "high" in hero().locator("[data-ziso-home-model]").inner_text(),
+            hero().locator("[data-ziso-home-model]").inner_text(),
         )
 
         # I — suggestions follow the kind; an engagement suggestion fills the composer
         check(
             "a chat offers chat suggestions",
-            hero().locator('[data-suijin-home-suggestion="Check Suijin is healthy"]').count() == 1
-            and hero().locator('[data-suijin-home-suggestion="Recon a target"]').count() == 0,
+            hero().locator('[data-ziso-home-suggestion="Check Ziso is healthy"]').count() == 1
+            and hero().locator('[data-ziso-home-suggestion="Recon a target"]').count() == 0,
         )
         choose_kind("Engagement")
         check(
             "switching to an Engagement brings its own suggestions and selectors",
-            hero().locator('[data-suijin-home-suggestion="Recon a target"]').count() == 1
+            hero().locator('[data-ziso-home-suggestion="Recon a target"]').count() == 1
             and hero().locator('[aria-label="Mode"]').count() == 1,
         )
-        hero().locator('[data-suijin-home-suggestion="Recon a target"]').click()
+        hero().locator('[data-ziso-home-suggestion="Recon a target"]').click()
         page.wait_for_timeout(300)
         check(
             "a suggestion fills the composer",
@@ -454,7 +454,7 @@ def main() -> int:
         )
 
         # J — a link inside the landing routes the console
-        hero().locator("[data-suijin-home-model]").click()
+        hero().locator("[data-ziso-home-model]").click()
         page.wait_for_timeout(600)
         popup().get_by_text("Model settings").click()
         page.wait_for_timeout(900)
@@ -486,7 +486,7 @@ def main() -> int:
         )
         check(
             "focus then moves to the composer",
-            landing_frame().evaluate("document.activeElement?.hasAttribute('data-suijin-home-textarea')") is True,
+            landing_frame().evaluate("document.activeElement?.hasAttribute('data-ziso-home-textarea')") is True,
         )
 
         # L — a reload never eats a draft
@@ -514,8 +514,8 @@ def main() -> int:
         composer().type("hit test")
         page.wait_for_timeout(250)
         hit_test = landing_frame().evaluate(
-            """() => ['[data-suijin-home-attach]','[data-suijin-home-permissions]','[data-suijin-home-model]','[data-suijin-home-history]',
-                      '[data-suijin-home-submit]','[aria-label="Start a"]','[aria-label="Mode"]','[data-suijin-home-suggestion]']
+            """() => ['[data-ziso-home-attach]','[data-ziso-home-permissions]','[data-ziso-home-model]','[data-ziso-home-history]',
+                      '[data-ziso-home-submit]','[aria-label="Start a"]','[aria-label="Mode"]','[data-ziso-home-suggestion]']
               .flatMap(selector => Array.from(document.querySelectorAll(selector)).map(element => {
                 const r = element.getBoundingClientRect();
                 const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
@@ -529,7 +529,7 @@ def main() -> int:
         captured["fail_create"] = True
         composer().fill("This must survive a failed start")
         page.wait_for_timeout(200)
-        hero().locator("[data-suijin-home-submit]").click()
+        hero().locator("[data-ziso-home-submit]").click()
         page.wait_for_timeout(1800)
         check(
             "a failed start keeps the prompt",
@@ -538,10 +538,10 @@ def main() -> int:
         )
         check(
             "a failed start says why",
-            "Couldn't start the chat" in hero().locator("[data-suijin-home-notice]").inner_text(),
-            hero().locator("[data-suijin-home-notice]").inner_text(),
+            "Couldn't start the chat" in hero().locator("[data-ziso-home-notice]").inner_text(),
+            hero().locator("[data-ziso-home-notice]").inner_text(),
         )
-        check("send is usable again after a failure", hero().locator("[data-suijin-home-submit]").is_enabled())
+        check("send is usable again after a failure", hero().locator("[data-ziso-home-submit]").is_enabled())
         page.screenshot(path=os.path.join(SHOTS, "06-failed-start.png"))
         captured["fail_create"] = False
 

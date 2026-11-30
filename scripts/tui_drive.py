@@ -9,14 +9,14 @@ drive the live TUI with raw keystrokes and read actual frames back.
            [--ws DIR] (isolated workspace for reproducible runs)
 
   drive (any shell, works across tool calls):
-           printf 'focus on /admin\r'  > /tmp/suijin_drive/in.pipe
-           printf '\x1b\x1b'           > /tmp/suijin_drive/in.pipe   # ESC ESC
-           printf '\t'                 > /tmp/suijin_drive/in.pipe   # Tab (mode)
-           printf '/quit\r'            > /tmp/suijin_drive/in.pipe
+           printf 'focus on /admin\r'  > /tmp/ziso_drive/in.pipe
+           printf '\x1b\x1b'           > /tmp/ziso_drive/in.pipe   # ESC ESC
+           printf '\t'                 > /tmp/ziso_drive/in.pipe   # Tab (mode)
+           printf '/quit\r'            > /tmp/ziso_drive/in.pipe
 
   read:    .venv/bin/python scripts/tui_drive.py --screen [--lines 50]
-           tail -c 4000 /tmp/suijin_drive/out.log                   # raw
-           cat /tmp/suijin_drive/exit.json                           # outcome
+           tail -c 4000 /tmp/ziso_drive/out.log                   # raw
+           cat /tmp/ziso_drive/exit.json                           # outcome
 
 fake provider: a scripted responder streams reasoning+content deltas and
 returns real JSON decisions (http_request -> write_note -> complete) —
@@ -39,9 +39,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 # Overridable so parallel runs (and a developer's own manual drive) never
-# share one control dir. SUIJIN_DRIVE_DIR is read at call time, not import
+# share one control dir. ZISO_DRIVE_DIR is read at call time, not import
 # time, so the env var works for a child process.
-RUN_DIR = Path(os.environ.get("SUIJIN_DRIVE_DIR") or "/tmp/suijin_drive")
+RUN_DIR = Path(os.environ.get("ZISO_DRIVE_DIR") or "/tmp/ziso_drive")
 
 
 # ── helpers ────────────────────────────────────────────────────────────
@@ -75,11 +75,11 @@ def boot_lab(name: str) -> tuple[subprocess.Popen | None, int | None]:
     # the inline target is a module (boot(port, db)), not a runnable script
     port = _free_port()
     env = dict(os.environ, PORT=str(port), TOOL_TARGET_PORT=str(port))
-    db = os.path.join(os.environ.get("SUIJIN_DRIVE_DIR", "/tmp"), "target.db")
+    db = os.path.join(os.environ.get("ZISO_DRIVE_DIR", "/tmp"), "target.db")
     runner = (
         "import sys; sys.path.insert(0, %r); "
         "from _tool_target import boot; boot(%d, %r)"
-    ) % (str(REPO / "suijin" / "tests" / "tools"), port, db)
+    ) % (str(REPO / "ziso" / "tests" / "tools"), port, db)
     proc = subprocess.Popen(
         [sys.executable, "-c", runner],
         env=env,
@@ -99,7 +99,7 @@ def boot_lab(name: str) -> tuple[subprocess.Popen | None, int | None]:
 
 def install_fake_provider() -> None:
     """Scripted generate(): streams via on_delta, returns real decisions."""
-    import suijin.modules.providers.lib as pl
+    import ziso.modules.providers.lib as pl
 
     script = [
         # turn 1: recon request against the target (streams think + say)
@@ -143,14 +143,14 @@ def install_fake_provider() -> None:
     state = {"i": 0}
 
     def fake_generate(messages, config=None, **kw):
-        hold = float(os.environ.get("SUIJIN_DRIVE_SLOW") or 0)
+        hold = float(os.environ.get("ZISO_DRIVE_SLOW") or 0)
         if hold:
             time.sleep(hold)  # hold the thinking spinner — pause-chord testing
         idx = min(state["i"], len(script) - 1)
         state["i"] += 1
         turn = dict(script[idx])
         turn["content"] = turn["content"].replace(
-            "__TARGET__", str(os.environ.get("SUIJIN_DRIVE_TARGET", "http://127.0.0.1"))
+            "__TARGET__", str(os.environ.get("ZISO_DRIVE_TARGET", "http://127.0.0.1"))
         )
         on_delta = kw.get("on_delta")
         if on_delta:
@@ -170,16 +170,16 @@ def install_fake_provider() -> None:
 
 
 def child_main(args, target_url: str) -> int:
-    os.environ["SUIJIN_DRIVE_TARGET"] = target_url
+    os.environ["ZISO_DRIVE_TARGET"] = target_url
     sys.path.insert(0, str(REPO))
     if args.ws:
-        os.environ["SUIJIN_WORKSPACE"] = args.ws
+        os.environ["ZISO_WORKSPACE"] = args.ws
     if args.provider == "fake":
         install_fake_provider()
     with open("/tmp/rig_child_debug.log", "w") as _dbg:
         _dbg.write(f"isatty={sys.stdin.isatty()}\n")  # checked BEFORE the engagement too
-    from suijin.modules.redteam.lib.red.config_loader import load_config
-    from suijin.modules.redteam.lib.redteamer import run_red_team
+    from ziso.modules.redteam.lib.red.config_loader import load_config
+    from ziso.modules.redteam.lib.redteamer import run_red_team
 
     config = load_config()
     config["max_iterations"] = args.max_iters
@@ -197,7 +197,7 @@ def child_main(args, target_url: str) -> int:
 def drive(args) -> int:
     RUN_DIR.mkdir(parents=True, exist_ok=True)
     if args.slow:
-        os.environ["SUIJIN_DRIVE_SLOW"] = str(args.slow)
+        os.environ["ZISO_DRIVE_SLOW"] = str(args.slow)
     fifo = RUN_DIR / "in.pipe"
     out_log = RUN_DIR / "out.log"
     with contextlib_suppress():
@@ -306,7 +306,7 @@ def main() -> int:
     ap.add_argument("--provider", choices=["real", "fake"], default="real")
     ap.add_argument("--max-iters", type=int, default=8, help="iteration cap (real-LLM cost guard)")
     ap.add_argument("--objective", default="")
-    ap.add_argument("--ws", default="", help="isolated SUIJIN_WORKSPACE dir (omit for the real one)")
+    ap.add_argument("--ws", default="", help="isolated ZISO_WORKSPACE dir (omit for the real one)")
     ap.add_argument("--screen", action="store_true", help="print the ANSI-stripped tail of the last run")
     ap.add_argument("--lines", type=int, default=50)
     ap.add_argument(

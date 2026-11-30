@@ -41,7 +41,7 @@ def main() -> int:
         comp = page.locator('input[aria-label="What should we hack today?"]')
         shape = "hero"
         if comp.count() == 0:
-            comp = page.get_by_placeholder("Ask Suijin")
+            comp = page.get_by_placeholder("Ask Ziso")
             shape = "composer"
         if comp.count() == 0:
             print("  FAIL: no input on landing")

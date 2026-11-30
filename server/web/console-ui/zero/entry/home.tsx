@@ -1,9 +1,9 @@
 /**
- * Suijin Home — bootstrap for the new-engagement landing (`zero/home.html`).
+ * Ziso Home — bootstrap for the new-engagement landing (`zero/home.html`).
  *
  * The landing is 0's native new-thread screen (ui/backdrops + the composer shell from
  * packages/web/src/console/conversation.tsx), carried in `zero/src` and adapted in
- * `suijin-home.tsx`. It runs in its own document so 0's stylesheet can never reach the console,
+ * `ziso-home.tsx`. It runs in its own document so 0's stylesheet can never reach the console,
  * and talks to the console only through the messages in `protocol.ts`.
  *
  * Bootstrap mirrors 0's own main.tsx (tooltip provider + error boundary); the theme script lives
@@ -15,7 +15,7 @@ import "./home.css";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { TooltipProvider } from "@zero/ui/components/tooltip";
-import { SuijinHome } from "./suijin-home";
+import { ZisoHome } from "./ziso-home";
 
 /** Keeps a render failure from blanking the frame: the operator sees the error instead of an empty pane. */
 class HomeErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -26,7 +26,7 @@ class HomeErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error("Suijin Home failed to render", error, info.componentStack);
+    console.error("Ziso Home failed to render", error, info.componentStack);
   }
 
   render() {
@@ -45,7 +45,7 @@ class HomeErrorBoundary extends Component<{ children: ReactNode }, { error: Erro
 createRoot(document.getElementById("root")!).render(
   <HomeErrorBoundary>
     <TooltipProvider>
-      <SuijinHome />
+      <ZisoHome />
     </TooltipProvider>
   </HomeErrorBoundary>,
 );

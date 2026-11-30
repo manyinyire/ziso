@@ -186,7 +186,7 @@
 .dark,
 .console-sidebar-surface {
   color-scheme: dark;
-  /* the Suijin accent: light teal on every interactive element (operator 2026-11-29) */
+  /* the Ziso accent: light teal on every interactive element (operator 2026-11-29) */
   --primary: #22d3ee;
   --primary-foreground: #06202b;
   --ring: #0ea5e9;

@@ -1,5 +1,5 @@
 /**
- * Suijin settings — which preferences the web console manages, their
+ * Ziso settings — which preferences the web console manages, their
  * grouping and labels. Values live in config.json (the adapter reads and
  * writes them); the pills/pickers are the shell's own components.
  */

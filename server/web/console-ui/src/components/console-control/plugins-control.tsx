@@ -60,7 +60,7 @@ export function PluginsControl({ sessionId }: { sessionId?: string }) {
     </div>
     <div className="space-y-2">
       <h2 className="text-base font-medium">Plugins</h2>
-      <p className="text-xs text-muted-foreground">Every installed Suijin module pack. Enable/disable applies on the next boot; core-tier modules are boot-required and never listed here.</p>
+      <p className="text-xs text-muted-foreground">Every installed Ziso module pack. Enable/disable applies on the next boot; core-tier modules are boot-required and never listed here.</p>
     </div>
     {inventory.isPending && <LoadingState label="Loading plugins…" variant="cards" />}
     {inventory.error && <div className="space-y-3"><Feedback error={inventory.error} /><Button variant="outline" disabled={inventory.isFetching} onClick={() => void inventory.refetch()}>Try again</Button></div>}

@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { engineAliases } from "./engine-aliases.ts";
 
 const rootDir = fileURLToPath(new URL(".", import.meta.url));
 const { version } = JSON.parse(readFileSync(resolve(rootDir, "package.json"), "utf8")) as { version: string };
@@ -12,12 +13,13 @@ export default defineConfig({
   define: { __ZERO_VERSION__: JSON.stringify(version) },
   plugins: [react(), tailwindcss()],
   resolve: {
-    alias: {
-      "@": resolve(rootDir, "src"),
+    alias: [
+      ...engineAliases,
+      { find: "@", replacement: resolve(rootDir, "src") },
       // 0's upstream source, carried verbatim in zero/src (see zero/README.md). Upstream files import
       // their own modules through this alias, so they never resolve to the console's modified copies.
-      "@zero": resolve(rootDir, "zero/src"),
-    },
+      { find: "@zero", replacement: resolve(rootDir, "zero/src") },
+    ],
   },
   server: {
     host: "127.0.0.1",
@@ -26,7 +28,7 @@ export default defineConfig({
     hmr: { host: "127.0.0.1", ...(process.env.ZERO_DEV_FRONTEND_PORT ? { clientPort: Number(process.env.ZERO_DEV_FRONTEND_PORT) } : {}) },
   },
   build: {
-    outDir: "dist",
+    outDir: resolve(rootDir, "../../../ziso/ui/dist"),
     emptyOutDir: true,
     rolldownOptions: {
       // Two documents: the console, and the new-engagement landing (0's new-thread screen, kept in

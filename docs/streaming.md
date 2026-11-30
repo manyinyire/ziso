@@ -54,7 +54,7 @@ rerouted traffic when anything happened to listen there.
 ## /exploit — instant exploitation
 
 ```
-suijin exploit <target>          # or Operator Tools → EXPLOIT now
+ziso exploit <target>          # or Operator Tools → EXPLOIT now
 ```
 
 No menus, no recon phases. The objective orders the agent to mine
@@ -85,13 +85,13 @@ always visible no matter what is running:
 
 ## Engagement bundles (.sje)
 
-Every concluded engagement saves to `suijin_agent/outputs/exports/<name>.sje`
+Every concluded engagement saves to `ziso_agent/outputs/exports/<name>.sje`
 — a hash-sealed zip carrying the graph state (messages, chain memory,
 phase, todos), the exploit catalogs (POCs + receipts), and the config
 (secrets stripped). Resume anytime:
 
-    suijin load                   # pick from the ten newest bundles
-    suijin load <file.sje>        # or Operator Tools → Resume a saved engagement
+    ziso load                   # pick from the ten newest bundles
+    ziso load <file.sje>        # or Operator Tools → Resume a saved engagement
 
 The saved state is injected into a fresh graph thread — the agent
 CONTINUES with full memory (what it tried, what failed, what was
@@ -100,12 +100,12 @@ refused with the exact reason.
 
 ## Engagement bundles (.sje)
 
-Every concluded engagement saves to suijin_agent/outputs/exports/NAME.sje
+Every concluded engagement saves to ziso_agent/outputs/exports/NAME.sje
 — a hash-sealed zip carrying the graph state (messages, chain memory,
 phase, todos), the exploit catalogs (POCs + receipts), and the config
 (secrets stripped). Resume anytime:
 
-    suijin load FILE.sje      # or Operator Tools -> Resume a saved engagement
+    ziso load FILE.sje      # or Operator Tools -> Resume a saved engagement
 
 The saved state is injected into a fresh graph thread — the agent
 CONTINUES with full memory (what it tried, what failed, what was

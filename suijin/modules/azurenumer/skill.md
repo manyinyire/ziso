@@ -1,3 +1,0 @@
-# azurenumer
-
-Requires az. 

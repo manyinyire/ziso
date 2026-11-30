@@ -105,7 +105,7 @@ describe("maskSecrets", () => {
 
   it("does not mistake a bracketed fragment inside source code for JSON", () => {
     const python = [
-      "from suijin.server.web import data_hub",
+      "from ziso.server.web import data_hub",
       "",
       'stores = data_hub.catalog()',
       'agents = data_hub.read("swarm.agents")["rows"]    # rows, as plain dicts',

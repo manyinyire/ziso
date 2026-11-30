@@ -6,9 +6,9 @@ opencode.json
 
 # ── Binaries ───────────────────────────────────────────────────────
 *.exe
-suijin-darwin-*
-suijin-linux-*
-suijin-windows-*
+ziso-darwin-*
+ziso-linux-*
+ziso-windows-*
 
 # ── Temp / build artifacts ─────────────────────────────────────────
 .DS_Store
@@ -16,40 +16,38 @@ build/
 __pycache__/
 *.pyc
 dist/
-# ...except the committed WebUI bundle (suijin ui works without Node)
-!suijin/ui/dist/
-!suijin/ui/dist/**
+# ...except the committed WebUI bundle (ziso ui works without Node)
 *.egg-info/
 
 # ── Runtime agent data (generated, never commit) ───────────────────
-suijin_agent
-suijin/suijin_agent
+ziso_agent
+ziso/ziso_agent
 
-suijin/knowledge_graph.json
-suijin/operation_state_recovery.json
-suijin/.notes/
-suijin_agent/reports/
-suijin_agent/audit_trails/
-suijin_agent/outputs/
-suijin_agent/sessions/
-suijin_agent/credentials.json
-suijin_agent/SOUL.md
-suijin_agent/scripts/comprehensive_attack.py
-suijin_agent/scripts/forge_jwt_and_test.py
+ziso/knowledge_graph.json
+ziso/operation_state_recovery.json
+ziso/.notes/
+ziso_agent/reports/
+ziso_agent/audit_trails/
+ziso_agent/outputs/
+ziso_agent/sessions/
+ziso_agent/credentials.json
+ziso_agent/SOUL.md
+ziso_agent/scripts/comprehensive_attack.py
+ziso_agent/scripts/forge_jwt_and_test.py
 
 # ── Blue Team runtime state (auto-generated) ───────────────────────
-suijin_agent/blue_state/
-suijin/lab/*/suijin_endpoints.json
+ziso_agent/blue_state/
+ziso/lab/*/ziso_endpoints.json
 
 # ── Lab databases (auto-generated) ─────────────────────────────────
-suijin/lab/*/cloudboard.db
-suijin/lab/*/devops.db
+ziso/lab/*/cloudboard.db
+ziso/lab/*/devops.db
 
 # ── Config (has API keys) ──────────────────────────────────────────
 config.json
 
-# ── Knowledge base (built on demand via `suijin pull kb`) ──────────
-suijin_agent/caches/
+# ── Knowledge base (built on demand via `ziso pull kb`) ──────────
+ziso_agent/caches/
 
 # ── Additional secrets ─────────────────────────────────────────────
 access_keys.json
@@ -62,9 +60,9 @@ htmlcov/
 
 # ── v2.10 runtime artifacts ───────────────────────────────────────
 
-suijin/policy.json
-suijin/detector_rules.json
-native/suijin-core/target/**/suijin_core.abi3.so
+ziso/policy.json
+ziso/detector_rules.json
+native/ziso-core/target/**/ziso_core.abi3.so
 
 # kernel journal (default-workspace boots in tests write here)
 logs/
@@ -96,14 +94,14 @@ dist-release/
 # Planning notes are operator-local, never shipped
 plan.md
 # Session-local provider config (real one is config.json in the package)
-suijin/modules/blue_config.json
+ziso/modules/blue_config.json
 # Runtime crash logs (belong in the durable workspace, not the repo)
-suijin_agent/outputs/logs/
+ziso_agent/outputs/logs/
 # Red KG store is live engagement state — never shipped (fresh clones start empty)
-suijin/modules/redteam/lib/intel/knowledge_graph.json
+ziso/modules/redteam/lib/intel/knowledge_graph.json
 # Operator-local engagement notes + runtime recovery state
-suijin/.notes/
-suijin/operation_state_recovery.json
+ziso/.notes/
+ziso/operation_state_recovery.json
 
 # Malicious scanner fixtures: source is tracked (tests read it), but any
 # SEALED builds of them must never be committed
@@ -114,12 +112,12 @@ examples/malicious/built/
 
 # H-wave runtime artifacts: engagement memory + scratchpad live in the
 # workspace (durable home), never in the repo
-suijin_agent/outputs/memory/
-suijin_agent/outputs/scratchpad/
+ziso_agent/outputs/memory/
+ziso_agent/outputs/scratchpad/
 
 # Hill CTF runtime state (levers may be edited live; events are engagement data)
-suijin/lab/hill_ctf/hill_events.jsonl
-suijin/lab/hill_ctf/hill_defense.json
+ziso/lab/hill_ctf/hill_events.jsonl
+ziso/lab/hill_ctf/hill_defense.json
 
 # ── v6.5.0 housekeeping ──
 .venv/
@@ -133,14 +131,14 @@ node_modules/
 .codex*
 
 # aegis_vault lab runtime artifacts (flag file + defense levers)
-suijin/lab/aegis_vault/flag_aegis_*
-suijin/lab/aegis_vault/aegis_defense.json
+ziso/lab/aegis_vault/flag_aegis_*
+ziso/lab/aegis_vault/aegis_defense.json
 
 # ── Runtime server-region data (generated, never commit) ───────
 # NOTE: the KG's LIVE data lives in the workspace (intel/) since
 # 2026-10-23; the in-tree knowledge_graph.json is a READ-ONLY neutral
 # seed (tracked) — runtime lock files stay ignored.
-suijin/server/redteam/lib/intel/*.lock
+ziso/server/redteam/lib/intel/*.lock
 loot/
 
 # agent memory vault (local-only; see AGENTS.md confidentiality rule)

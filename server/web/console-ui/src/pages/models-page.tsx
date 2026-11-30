@@ -49,7 +49,7 @@ export function ModelsPage() {
   const [saveMsg, setSaveMsg] = useState("");
   const [testResult, setTestResult] = useState<string>("");
   const [health, setHealth] = useState<Record<string, { ok: boolean | null; status?: string; error?: string }>>(() => {
-    try { return JSON.parse(window.localStorage.getItem("suijin-provider-health") || "{}"); } catch { return {}; }
+    try { return JSON.parse(window.localStorage.getItem("ziso-provider-health") || "{}"); } catch { return {}; }
   });
   const [verifying, setVerifying] = useState(false);
   const verifyAll = async () => {
@@ -64,7 +64,7 @@ export function ModelsPage() {
       }
       setHealth({ ...next });
     }
-    try { window.localStorage.setItem("suijin-provider-health", JSON.stringify(next)); } catch { /* ignore */ }
+    try { window.localStorage.setItem("ziso-provider-health", JSON.stringify(next)); } catch { /* ignore */ }
     setVerifying(false);
   };
 

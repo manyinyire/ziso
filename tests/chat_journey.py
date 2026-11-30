@@ -16,7 +16,7 @@ import urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:8790"
-OUT = os.path.expanduser("~/suijin/server/web/.opencode/shots")
+OUT = os.path.expanduser("~/ziso/server/web/.opencode/shots")
 TAG = sys.argv[1] if len(sys.argv) > 1 else "chat"
 os.makedirs(OUT, exist_ok=True)
 results = []
@@ -51,13 +51,13 @@ SAMPLER = """() => {
 LANDING_STATE = """() => ({
       kind: document.querySelector('[aria-label="Start a"]')?.textContent.trim(),
       mode: document.querySelectorAll('[aria-label="Mode"]').length,
-      permissions: document.querySelectorAll('[data-suijin-home-permissions]').length,
-      placeholder: document.querySelector('[data-suijin-home-textarea]')?.closest('div')?.innerText.split('\\n')[0],
-      send: document.querySelector('[data-suijin-home-submit]')?.getAttribute('aria-label'),
-      suggestions: [...document.querySelectorAll('[data-suijin-home-suggestion]')].map(node => node.getAttribute('data-suijin-home-suggestion')),
-      mark: Boolean(document.querySelector('[data-suijin-home-brand] img')),
-      glow: getComputedStyle(document.querySelector('[data-suijin-home-brand] h1'), '::before').content,
-      backdrop: getComputedStyle(document.querySelector('[data-suijin-home-backdrop]')).opacity,
+      permissions: document.querySelectorAll('[data-ziso-home-permissions]').length,
+      placeholder: document.querySelector('[data-ziso-home-textarea]')?.closest('div')?.innerText.split('\\n')[0],
+      send: document.querySelector('[data-ziso-home-submit]')?.getAttribute('aria-label'),
+      suggestions: [...document.querySelectorAll('[data-ziso-home-suggestion]')].map(node => node.getAttribute('data-ziso-home-suggestion')),
+      mark: Boolean(document.querySelector('[data-ziso-home-brand] img')),
+      glow: getComputedStyle(document.querySelector('[data-ziso-home-brand] h1'), '::before').content,
+      backdrop: getComputedStyle(document.querySelector('[data-ziso-home-backdrop]')).opacity,
     })"""
 LANDING_STATE = "(" + LANDING_STATE.strip() + ")()"
 
@@ -70,17 +70,17 @@ with sync_playwright() as p:
     page.on("console", lambda m: errors.append("console: " + m.text[:200]) if m.type == "error" else None)
     page.goto(BASE + "/chats?new=1", wait_until="networkidle")
     page.wait_for_timeout(1800)
-    frame = page.frame_locator("iframe[data-suijin-hero-frame]")
+    frame = page.frame_locator("iframe[data-ziso-hero-frame]")
 
     print("\n① landing, default")
     state = page.frames[1].evaluate(LANDING_STATE)
     print("   ", json.dumps(state))
     check("defaults to a Chat", state["kind"] == "Chat", state["kind"])
     check("no Mode / Permissions selectors for a chat", state["mode"] == 0 and state["permissions"] == 0)
-    check("chat placeholder", "Ask Suijin" in (state["placeholder"] or ""), state["placeholder"])
+    check("chat placeholder", "Ask Ziso" in (state["placeholder"] or ""), state["placeholder"])
     check("send label", state["send"] == "Send", state["send"])
-    check("chat suggestions", state["suggestions"][0] == "Check Suijin is healthy" and "What's running?" in state["suggestions"], str(state["suggestions"]))
-    check("the hero centre is the quote, no mark", "hacking today" in (page.frame_locator("[data-suijin-hero-frame]").locator("[data-suijin-home-brand] h1").inner_text() if page.locator("[data-suijin-hero-frame]").count() else "") and page.locator("[data-suijin-home-brand] img").count() == 0, "quote hero")
+    check("chat suggestions", state["suggestions"][0] == "Check Ziso is healthy" and "What's running?" in state["suggestions"], str(state["suggestions"]))
+    check("the hero centre is the quote, no mark", "hacking today" in (page.frame_locator("[data-ziso-hero-frame]").locator("[data-ziso-home-brand] h1").inner_text() if page.locator("[data-ziso-hero-frame]").count() else "") and page.locator("[data-ziso-home-brand] img").count() == 0, "quote hero")
     check("backdrop at reading opacity", state["backdrop"] == "0.35", state["backdrop"])
     check("pane title says New chat", page.get_by_text("New chat", exact=True).count() >= 1)
     links = page.evaluate("() => [...document.querySelectorAll('a')].filter(a => /New (chat|engagement)$/.test(a.textContent.trim())).map(a => [a.textContent.trim(), a.getAttribute('href')])")
@@ -109,7 +109,7 @@ with sync_playwright() as p:
     page.wait_for_timeout(450)
     pinned = page.evaluate("() => Math.round(document.querySelector('.console-navigation-slot').getBoundingClientRect().width)")
     check("clicking it again keeps the sidebar open", pinned == 256, str(pinned))
-    page.evaluate("() => document.querySelector('iframe[data-suijin-hero-frame]').contentWindow.focus()")
+    page.evaluate("() => document.querySelector('iframe[data-ziso-hero-frame]').contentWindow.focus()")
 
     print("\n③ New engagement preselects an engagement")
     page.click("a:has-text('New engagement')")
@@ -131,8 +131,8 @@ with sync_playwright() as p:
         print("    reusing session:", session_id)
         transcript = page.evaluate("() => { const t = document.querySelectorAll('[data-chat-turn]'); return t.length ? t[t.length - 1].innerText : ''; }")
         check("the session is a CHAT", bool(final) and final.get("kind") == "chat", str((final or {}).get("kind")))
-        check("Suijin answered", len(transcript) > 200, f"{len(transcript)} chars")
-        check("the health-check tool ran", "suijin_doctor" in transcript)
+        check("Ziso answered", len(transcript) > 200, f"{len(transcript)} chars")
+        check("the health-check tool ran", "ziso_doctor" in transcript)
         reasoning_len = page.evaluate("() => { const r = document.querySelector('.console-tool-reasoning'); return r ? r.innerText.length : 0; }")
         print("    (typing and working indicator were measured on the first run)")
     else:
@@ -141,8 +141,8 @@ with sync_playwright() as p:
         state = page.frames[1].evaluate(LANDING_STATE)
         check("New chat is a chat again (the kind is not remembered)", state["kind"] == "Chat", state["kind"])
         hero = page.frames[1]
-        hero.evaluate("() => document.querySelector('[data-suijin-home-textarea]').focus()")
-        question = "Use the suijin_doctor tool, then answer in one short sentence: is Suijin healthy right now?"
+        hero.evaluate("() => document.querySelector('[data-ziso-home-textarea]').focus()")
+        question = "Use the ziso_doctor tool, then answer in one short sentence: is Ziso healthy right now?"
         page.keyboard.type(question)
         page.wait_for_timeout(300)
         t0 = time.time()
@@ -182,8 +182,8 @@ with sync_playwright() as p:
         check("the chat went idle after answering", bool(final) and final.get("status") == "idle", str((final or {}).get("status")))
         transcript = page.evaluate("() => { const t = document.querySelectorAll('[data-chat-turn]'); return t.length ? t[t.length - 1].innerText : ''; }")
         print("    transcript head:", json.dumps(transcript[:300]))
-        check("Suijin answered", len(transcript) > len(question) + 60, f"{len(transcript)} chars")
-        check("the health-check tool ran", "suijin_doctor" in transcript)
+        check("Ziso answered", len(transcript) > len(question) + 60, f"{len(transcript)} chars")
+        check("the health-check tool ran", "ziso_doctor" in transcript)
         reasoning_len = page.evaluate("() => { const r = document.querySelector('.console-tool-reasoning'); return r ? r.innerText.length : 0; }")
         print("    reasoning shown:", reasoning_len, "chars")
         grew = [(x["reply"], x["reasoning"]) for x in samples]
@@ -202,7 +202,7 @@ with sync_playwright() as p:
     snapshot = api(f"/api/console/sessions/{session_id}")["snapshot"]["messages"]
     check("the snapshot carries the question and the answer", snapshot[0]["role"] == "user" and snapshot[-1]["role"] == "assistant" and len(snapshot[-1]["content"][0]["text"]) > 20)
     check("the snapshot carries the reasoning", any(b.get("type") == "reasoning" for m in snapshot for b in m["content"]))
-    with __import__("sqlite3").connect(os.path.expanduser("~/.suijin/swarm/swarm.db")) as db:
+    with __import__("sqlite3").connect(os.path.expanduser("~/.ziso/swarm/swarm.db")) as db:
         agents = db.execute("SELECT COUNT(*) FROM agents WHERE swarm = ?", (session_id,)).fetchone()[0]
     check("no agent was ever spawned for the chat", agents == 0, f"{agents} agent rows")
     sidebar_text = page.evaluate("() => document.querySelector('.console-navigation-rail')?.innerText ?? ''")
@@ -227,7 +227,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(1000)
         sidebar_text = page.evaluate("() => document.querySelector('.console-navigation-rail')?.innerText ?? ''")
     check("the no-target run is listed under General", "Run the local tool" in sidebar_text, json.dumps(sidebar_text[:260]))
-    check("General holds the chat", sidebar_text.count("General") == 1 and "Use the suijin_doctor" in sidebar_text, json.dumps(sidebar_text[:260]))
+    check("General holds the chat", sidebar_text.count("General") == 1 and "Use the ziso_doctor" in sidebar_text, json.dumps(sidebar_text[:260]))
     check("no row shows a raw 'undefined'", "undefined" not in sidebar_text, json.dumps(sidebar_text[:260]))
     check("no folder is named after a slug", "Unsorted target" not in sidebar_text and "run-the-local" not in sidebar_text.lower())
     page.screenshot(path=os.path.join(OUT, f"{TAG}-5-sidebar.png"))
@@ -237,7 +237,7 @@ with sync_playwright() as p:
     page.reload(wait_until="domcontentloaded")
     page.locator("[data-chat-turn]").first.wait_for(timeout=20000)
     page.wait_for_timeout(2500)
-    restored = page.evaluate("() => { const r = document.querySelector('.console-tool-reasoning'); return { turns: document.querySelectorAll('[data-chat-turn]').length, reasoning: r ? r.innerText.length : 0, text: document.body.innerText.includes('suijin_doctor') || document.body.innerText.toLowerCase().includes('doctor') }; }")
+    restored = page.evaluate("() => { const r = document.querySelector('.console-tool-reasoning'); return { turns: document.querySelectorAll('[data-chat-turn]').length, reasoning: r ? r.innerText.length : 0, text: document.body.innerText.includes('ziso_doctor') || document.body.innerText.toLowerCase().includes('doctor') }; }")
     print("   ", json.dumps(restored))
     check("the conversation is restored after a reload", restored["turns"] >= 1 and restored["text"])
     check("reasoning survives the reload", restored["reasoning"] > 0 or reasoning_len == 0, f"{restored['reasoning']} chars")

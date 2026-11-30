@@ -128,8 +128,8 @@ function ConsolePageContent({embeddedSessionId,embeddedBackendId,onOpenDockChat,
       const id = (event as CustomEvent<{ id: string }>).detail?.id;
       if (id && (sessionId === id || location.pathname === `/chats/${id}`)) navigate("/chats", { replace: true });
     };
-    window.addEventListener("suijin:session-deleted", onDeleted);
-    return () => window.removeEventListener("suijin:session-deleted", onDeleted);
+    window.addEventListener("ziso:session-deleted", onDeleted);
+    return () => window.removeEventListener("ziso:session-deleted", onDeleted);
   }, [sessionId, navigate]);
 
   const startFromHero = (submission: HeroSubmitMessage) => {
@@ -518,7 +518,7 @@ function ConsolePageContent({embeddedSessionId,embeddedBackendId,onOpenDockChat,
         return;
       }
       if (name === "explain") {
-        if (!sessionId || active) { setNotice("Wait until Suijin finishes, then try again."); return; }
+        if (!sessionId || active) { setNotice("Wait until Ziso finishes, then try again."); return; }
         if (!command.args && !snapshot?.messages.length) { setNotice("Nothing to explain yet. Use /explain <topic>."); return; }
         const topic = command.args ? `Explain "${command.args}"` : "Explain your previous result";
         await messageWorkspace.send({ text: `${topic} like I am five years old. Use 3–5 very short sentences, mostly under 12 words each. Use familiar everyday words and one simple comparison. No jargon, acronyms, code, headings, or baby talk. Say what happened, why it matters, and one thing to do next. Keep the facts accurate and say plainly what is not yet confirmed. Explain only; do not run new tests or tools.`, mode: "send", ...(messageWorkerId ? { workerId: messageWorkerId } : {}) });
@@ -545,7 +545,7 @@ function ConsolePageContent({embeddedSessionId,embeddedBackendId,onOpenDockChat,
       if (!sessionId && !messageWorkerId && text) {
         void (async () => {
           const hero = heroSettings.current;
-          // A CHAT is a conversation with Suijin and never spawns a hunt; an ENGAGEMENT does.
+          // A CHAT is a conversation with Ziso and never spawns a hunt; an ENGAGEMENT does.
           const chat = hero.kind !== "engagement";
           if (!chat && hero.mode === "pentest" && !hero.files.length) { setNotice("Upload a text scope document before starting a pentest."); heroBridge.current?.reject("Upload a text scope document before starting a pentest."); return; }
           const created = await createOwnedSession({ title: text.slice(0, 120), spawn: !chat && !hero.files.length, kind: chat ? "chat" : "engagement", role: "audit", autonomyMode: DEFAULT_AUTONOMY_MODE, permissions: hero.permissions, mode: hero.mode, model: hero.model } as ConsoleCreateSessionInput).catch((error: unknown) => { setNotice(error instanceof Error ? error.message : "Couldn't start the chat. Try again."); return null; });
@@ -733,7 +733,7 @@ const pendingChatContent = <section data-pending-chat={pendingChatSelection?.id}
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{confirm?.kind === "delete-live" ? "Delete this chat?" : confirm?.kind === "delete" ? "Delete this chat?" : confirm?.kind === "clear" ? "Clear this chat?" : confirm?.kind === "drain" ? "Stop all sub-agents?" : "Close this chat?"}</DialogTitle>
-          <DialogDescription>{confirm?.kind === "delete-live" ? "This stops it and permanently deletes its history. This can't be undone." : confirm?.kind === "delete" ? "This permanently deletes its history. This can't be undone." : confirm?.kind === "clear" ? "Suijin forgets the messages so far. Permissions stay the same." : confirm?.kind === "drain" ? "The chat stays open." : "This stops any running work. You can resume it later from history."}</DialogDescription>
+          <DialogDescription>{confirm?.kind === "delete-live" ? "This stops it and permanently deletes its history. This can't be undone." : confirm?.kind === "delete" ? "This permanently deletes its history. This can't be undone." : confirm?.kind === "clear" ? "Ziso forgets the messages so far. Permissions stay the same." : confirm?.kind === "drain" ? "The chat stays open." : "This stops any running work. You can resume it later from history."}</DialogDescription>
           {dialogError}
         </DialogHeader>
         <p className="text-sm font-medium">{confirm?.title}</p>

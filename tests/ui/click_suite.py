@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 BASE = "http://127.0.0.1:8790"
 SHOTS = Path("/tmp/ui-tests/click-suite")
 SHOTS.mkdir(parents=True, exist_ok=True)
-SWARM_DB = str(Path.home() / ".suijin/swarm/swarm.db")
+SWARM_DB = str(Path.home() / ".ziso/swarm/swarm.db")
 results = []
 PAGE_ERRORS: list[str] = []
 
@@ -71,7 +71,7 @@ def main():
             page.wait_for_timeout(9000)
             page.screenshot(path=str(SHOTS / "01-boot.png"))
             body = page.inner_text("body")
-            check("boot: brand", "Suijin" in body)
+            check("boot: brand", "Ziso" in body)
             check("boot: sidebar cluster", "My Mac" in body and "New swarm" in body)
             check("boot: no reconnect gate", "Connecting to host" not in body and "Reconnecting" not in body)
 
@@ -187,7 +187,7 @@ def main():
             inp.fill("click suite engagement")
             page.locator("button:has-text('Create engagement')").click()
             page.wait_for_timeout(5000)
-            d = Path.home() / ".suijin/engagements/click-suite-engagement"
+            d = Path.home() / ".ziso/engagements/click-suite-engagement"
             check("engagement: dir created", d.exists())
             page.reload(wait_until="domcontentloaded")
             page.wait_for_timeout(6000)
@@ -247,7 +247,7 @@ def main():
                 tab.click()
                 page.wait_for_timeout(3000)
             body = page.inner_text("body")
-            check("plugins: renders with Suijin modules",
+            check("plugins: renders with Ziso modules",
                   "transport guards" in body.lower() or "mesh bridge" in body.lower())
             page.screenshot(path=str(SHOTS / "10-plugins.png"))
 
@@ -265,10 +265,10 @@ def main():
             page.goto(f"{BASE}/settings", wait_until="domcontentloaded")
             page.wait_for_timeout(8000)
             body = page.inner_text("body")
-            check("settings: Suijin pills render", "Turn cap" in body and "Autopilot" in body)
+            check("settings: Ziso pills render", "Turn cap" in body and "Autopilot" in body)
             page.screenshot(path=str(SHOTS / "12-settings.png"))
             # flip Autopilot off (boolean pill) — find its switch
-            cfg_path = Path.home() / ".suijin/config/config.json"
+            cfg_path = Path.home() / ".ziso/config/config.json"
             before_cfg = cfg_path.read_text()
             row_switch = page.locator("[role='switch']").first
             if row_switch.count() > 0:
@@ -292,9 +292,9 @@ def main():
             body = page.inner_text("body")
             check("connections: no coding-agent card", "Use Claude Code" not in body)
             check("connections: no GitHub errors", "not found" not in body.lower())
-            env_lines = Path.home() / ".suijin/config/.env".read_text().splitlines()
+            env_lines = Path.home() / ".ziso/config/.env".read_text().splitlines()
             orig = [ln.split("=", 1)[1] for ln in env_lines if ln.startswith("ZAI_API_KEY=")]
-            Path.home() / ".suijin/config/.env".write_text(
+            Path.home() / ".ziso/config/.env".write_text(
                 "\n".join(ln for ln in env_lines if not ln.startswith("ZAI_API_KEY_ORG="))
                 + (f"\nZAI_API_KEY_ORG={orig[0]}" if orig else ""))
             pg_zai = page.locator("text=Z.ai").first
@@ -318,7 +318,7 @@ def main():
             page.wait_for_timeout(5000)
             body = page.inner_text("body")
             check("connections: connect succeeds", "405" not in body and "401" not in body)
-            env = Path.home() / ".suijin/config/.env".read_text()
+            env = Path.home() / ".ziso/config/.env".read_text()
             check("connections: key persisted", "ZAI_API_KEY=sk-click-suite-key" in env)
             # RESTORE the operator's real key — never leave a test key behind
             import urllib.request

@@ -140,15 +140,15 @@ def main() -> int:
             # The hero lives in its own frame. Ask the frame for the mark — a real call, which is also
             # what lets Playwright's synchronous connection deliver its events (a loop that only reads
             # page.frames between sleeps never learns that a frame attached).
-            hero = pg.frame_locator("[data-suijin-hero-frame]")
-            mark = hero.locator("[data-suijin-home-brand] img")
+            hero = pg.frame_locator("[data-ziso-hero-frame]")
+            mark = hero.locator("[data-ziso-home-brand] img")
             mark.wait_for(timeout=20000)
             pg.wait_for_timeout(1500)
             box, src = mark.bounding_box(), (mark.get_attribute("src") or "")
             import base64
 
             inline = base64.b64decode(src.split(",", 1)[1]) if src.startswith("data:image/png;base64,") else b""
-            with open(os.path.expanduser("~/suijin/server/web/console-ui/src/assets/sui-mark.png"), "rb") as handle:
+            with open(os.path.expanduser("~/ziso/server/web/console-ui/src/assets/sui-mark.png"), "rb") as handle:
                 check("the hero shows Sui, the old pixel mark", inline == handle.read() and box, f"{src[:30]}… {box}")
             check(
                 "drawn 40×36 — two pixels a block",
@@ -371,7 +371,7 @@ def main() -> int:
             pg.screenshot(path=os.path.join(OUT, "verify-04-engagement-paused.png"), timeout=15000)
             results_before = len([r for r in journal(eng) if r.get("kind") == "tool.result"])
             note = f"Message from the operator: run local_sys_info once more, then wait. ({int(time.time())})"
-            box = pg.get_by_label("Message Suijin")
+            box = pg.get_by_label("Message Ziso")
             box.click(timeout=8000)
             box.fill(note)
             box.press("Enter")

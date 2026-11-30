@@ -2,11 +2,11 @@
 
 - **Status**: Accepted
 - **Date**: 2026-07
-- **Deciders**: William Jiang
+- **Deciders**: Upstream maintainers (see NOTICE)
 
 ## Context
 
-Suijin Red Team needs to orchestrate a multi-step attack pipeline: initialize context -> think (LLM reasoning) -> execute tool -> generate response -> loop. Each step may take seconds to minutes (LLM calls, network scans, exploitation attempts). The pipeline must:
+Ziso Red Team needs to orchestrate a multi-step attack pipeline: initialize context -> think (LLM reasoning) -> execute tool -> generate response -> loop. Each step may take seconds to minutes (LLM calls, network scans, exploitation attempts). The pipeline must:
 
 1. **Persist state** across iterations (findings, flags, audit trail, tool outputs, cost tracking)
 2. **Handle interruptions** gracefully (Ctrl+C pause, user guidance injection)

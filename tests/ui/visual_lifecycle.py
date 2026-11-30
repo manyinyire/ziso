@@ -74,7 +74,7 @@ def main() -> int:
         shot(page, "55-tools-streaming")
 
         # ── 7. steer mid-run like a human ──
-        comp = page.get_by_placeholder("Ask Suijin")
+        comp = page.get_by_placeholder("Ask Ziso")
         if comp.count():
             comp.fill("Focus only on the CSP header — is it missing or misconfigured?")
             comp.press("Enter")
@@ -103,7 +103,7 @@ def main() -> int:
         shot(page, "57-stopped")
 
         # ── 9. RESUME: send a fresh prompt into the stopped swarm ──
-        comp = page.get_by_placeholder("Ask Suijin")
+        comp = page.get_by_placeholder("Ask Ziso")
         if comp.count():
             comp.fill("Also check HSTS on the same host")
             comp.press("Enter")

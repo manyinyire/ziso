@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
-# Suijin installer — macOS / Linux native
+# Ziso installer — macOS / Linux native
 #
-#   curl -fsSL https://raw.githubusercontent.com/0xwi11iam/Suijin/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/manyinyire/Ma1/main/install.sh | bash
 #
 # Interactive start (when run in a terminal): confirms your OS and pip
 # command with detected defaults — just press Enter. Piped/non-interactive
@@ -24,16 +24,16 @@
 #         --dev installs from the local source tree the script lives in
 #         (or PATH when given) — live symlink, edits are picked up. Run
 #         interactively from inside a checkout and dev is the DEFAULT.
-# Env:    SUIJIN_INSTALL_DIR (default ~/.suijin), SUIJIN_BIN_DIR
-#         (default ~/.local/bin), SUIJIN_REPO (default GitHub; may be local),
-#         SUIJIN_NO_PATH_EDIT=1 skips shell rc edits
+# Env:    ZISO_INSTALL_DIR (default ~/.ziso), ZISO_BIN_DIR
+#         (default ~/.local/bin), ZISO_REPO (default GitHub; may be local),
+#         ZISO_NO_PATH_EDIT=1 skips shell rc edits
 #
 set -euo pipefail
 
-REPO_URL="${SUIJIN_REPO:-${MEDUSA_REPO:-https://github.com/0xwi11iam/Suijin.git}}"
-INSTALL_DIR="${SUIJIN_INSTALL_DIR:-${MEDUSA_INSTALL_DIR:-$HOME/.suijin}}"
-BIN_DIR="${SUIJIN_BIN_DIR:-${MEDUSA_BIN_DIR:-$HOME/.local/bin}}"
-export SUIJIN_NO_PATH_EDIT="${SUIJIN_NO_PATH_EDIT:-${MEDUSA_NO_PATH_EDIT:-0}}"
+REPO_URL="${ZISO_REPO:-${MEDUSA_REPO:-https://github.com/manyinyire/Ma1.git}}"
+INSTALL_DIR="${ZISO_INSTALL_DIR:-${MEDUSA_INSTALL_DIR:-$HOME/.ziso}}"
+BIN_DIR="${ZISO_BIN_DIR:-${MEDUSA_BIN_DIR:-$HOME/.local/bin}}"
+export ZISO_NO_PATH_EDIT="${ZISO_NO_PATH_EDIT:-${MEDUSA_NO_PATH_EDIT:-0}}"
 
 TIER="core"
 DEV_FLAG_SOURCE=""   # set when --dev[=PATH] passed
@@ -45,11 +45,11 @@ for arg in "$@"; do
     --dev) DEV_FLAG_SOURCE="auto" ;;
     --dev=*) DEV_FLAG_SOURCE="${arg#--dev=}" ;;
     -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
-    *) printf '[suijin] unknown flag: %s (see --help)\n' "$arg"; exit 1 ;;
+    *) printf '[ziso] unknown flag: %s (see --help)\n' "$arg"; exit 1 ;;
   esac
 done
 
-# Running from inside a checkout? (script dir has pyproject.toml + suijin/)
+# Running from inside a checkout? (script dir has pyproject.toml + ziso/)
 # Then dev mode — installing from THIS local copy — becomes the default,
 # and the source path defaults to the script's dir (not $PWD).
 #
@@ -61,7 +61,7 @@ done
 _SELF="${BASH_SOURCE[0]:-$0}"
 SCRIPT_DIR="$(cd -- "$(dirname -- "$_SELF")" 2>/dev/null && pwd -P)" || SCRIPT_DIR="$PWD"
 RUNS_FROM_CHECKOUT=0
-if [ -f "$SCRIPT_DIR/pyproject.toml" ] && [ -d "$SCRIPT_DIR/suijin" ]; then
+if [ -f "$SCRIPT_DIR/pyproject.toml" ] && [ -d "$SCRIPT_DIR/ziso" ]; then
   RUNS_FROM_CHECKOUT=1
 fi
 
@@ -95,7 +95,7 @@ banner() {
   printf "\n${BOLD}${CYAN}"
   cat <<'EOF'
   ┌─────────────────────────────────────────────┐
-  │   Suijin — autonomous red & blue teaming    │
+  │   Ziso — autonomous red & blue teaming    │
   │   native install (macOS / Linux)            │
   └─────────────────────────────────────────────┘
 EOF
@@ -111,8 +111,8 @@ summary() {
   │   install complete — ${TIER} tier             │
   │   elapsed: ${mins}m ${secs}s                  │
   ├───────────────────────────────────────────────┤
-  │   start:      suijin                          │
-  │   verify:     suijin doctor                   │
+  │   start:      ziso                          │
+  │   verify:     ziso doctor                   │
   │   workspace:  $INSTALL_DIR/workspace (reinstall-safe)│
   │   more tools: re-run with --tools or --full.  │
   └───────────────────────────────────────────────┘
@@ -152,12 +152,12 @@ MODE_DEFAULT="use"
 if [ -n "$DEV_FLAG_SOURCE" ]; then
   DEV_MODE="dev"
   if [ "$DEV_FLAG_SOURCE" = "auto" ]; then
-    [ "$RUNS_FROM_CHECKOUT" = "1" ] || fail "--dev passed but the script is not inside a Suijin checkout — use --dev=/path/to/tree"
+    [ "$RUNS_FROM_CHECKOUT" = "1" ] || fail "--dev passed but the script is not inside a Ziso checkout — use --dev=/path/to/tree"
     DEV_FLAG_SOURCE="$SCRIPT_DIR"
   fi
   DEV_SOURCE="$DEV_FLAG_SOURCE"
-  if [ ! -f "$DEV_SOURCE/pyproject.toml" ] || [ ! -d "$DEV_SOURCE/suijin" ]; then
-    fail "not a Suijin source tree (needs pyproject.toml + suijin/): '$DEV_SOURCE'"
+  if [ ! -f "$DEV_SOURCE/pyproject.toml" ] || [ ! -d "$DEV_SOURCE/ziso" ]; then
+    fail "not a Ziso source tree (needs pyproject.toml + ziso/): '$DEV_SOURCE'"
   fi
   note "dev install from: $DEV_SOURCE"
 elif [ -t 0 ] && [ -t 1 ]; then
@@ -168,7 +168,7 @@ elif [ -t 0 ] && [ -t 1 ]; then
       DEV_MODE="dev"
       PATH_DEFAULT="$PWD"
       [ "$RUNS_FROM_CHECKOUT" = "1" ] && PATH_DEFAULT="$SCRIPT_DIR"
-      ask_default "path to your local Suijin source tree" "$PATH_DEFAULT"
+      ask_default "path to your local Ziso source tree" "$PATH_DEFAULT"
       RAW_PATH="$ANSWER"
       # sanitize: expand, resolve, validate structure
       DEV_SOURCE="$(printf '%s' "$RAW_PATH" | sed 's/[[:space:]]*$//;s/^[[:space:]]*//')"
@@ -177,8 +177,8 @@ elif [ -t 0 ] && [ -t 1 ]; then
         fail "invalid source path: '$DEV_SOURCE'"
       fi
       DEV_SOURCE="$(cd "$DEV_SOURCE" 2>/dev/null && pwd)" || fail "cannot access: '$RAW_PATH'"
-      if [ ! -f "$DEV_SOURCE/pyproject.toml" ] || [ ! -d "$DEV_SOURCE/suijin" ]; then
-        fail "not a Suijin source tree (needs pyproject.toml + suijin/): '$DEV_SOURCE'"
+      if [ ! -f "$DEV_SOURCE/pyproject.toml" ] || [ ! -d "$DEV_SOURCE/ziso" ]; then
+        fail "not a Ziso source tree (needs pyproject.toml + ziso/): '$DEV_SOURCE'"
       fi
       note "dev install from: $DEV_SOURCE (live symlink — edits are picked up)"
       ;;
@@ -294,7 +294,7 @@ if [ "$PY_MAJOR" -lt 3 ] || { [ "$PY_MAJOR" -eq 3 ] && [ "$PY_MINOR" -lt 10 ]; }
   PY_MINOR=${PYV##*.}
 fi
 if [ "$PY_MAJOR" -lt 3 ] || { [ "$PY_MAJOR" -eq 3 ] && [ "$PY_MINOR" -lt 10 ]; }; then
-  fail "python3 is ${PYV}, but Suijin needs 3.10 or newer (langgraph 1.x requires it).
+  fail "python3 is ${PYV}, but Ziso needs 3.10 or newer (langgraph 1.x requires it).
        On macOS:  brew install python@3.12   then re-run this installer
        On Debian: sudo apt install python3.11 python3.11-venv
        ...or point PATH at a newer interpreter first."
@@ -346,34 +346,34 @@ elif [ -d "$REPO_DIR/.git" ]; then
 else
   note "cloning $REPO_URL"
   git clone --depth 1 "$REPO_URL" "$REPO_DIR" >/dev/null 2>&1 \
-    || fail "clone failed — check network or set SUIJIN_REPO"
+    || fail "clone failed — check network or set ZISO_REPO"
   ok "cloned"
 fi
 
 # ── 4/8 workspace ──────────────────────────────────────────────────────
 step "preparing agent workspace (durable — survives reinstalls)"
-# The workspace lives at ~/.suijin/workspace, OUTSIDE any repo copy:
+# The workspace lives at ~/.ziso/workspace, OUTSIDE any repo copy:
 # sessions, memory, the authorization ledger, bugscope pulls and reports
 # survive re-clones, reinstalls and dev-tree wipes. The repo-local
-# suijin_agent path symlinks to it for back-compat.
+# ziso_agent path symlinks to it for back-compat.
 DURABLE_WS="$INSTALL_DIR/workspace"
 mkdir -p "$DURABLE_WS"
 # migrate legacy workspace content into the durable home (merge):
-# repo-local suijin_agent, the pre-split inner suijin/suijin_agent, and the
+# repo-local ziso_agent, the pre-split inner ziso/ziso_agent, and the
 # Medusa-era medusa_agent (previously merged at runtime, which no longer
-# sees it now that suijin_agent is a symlink)
-for _ws in "$REPO_DIR/suijin_agent" "$REPO_DIR/suijin/suijin_agent" "$REPO_DIR/medusa_agent"; do
+# sees it now that ziso_agent is a symlink)
+for _ws in "$REPO_DIR/ziso_agent" "$REPO_DIR/ziso/ziso_agent" "$REPO_DIR/medusa_agent"; do
   if [ -d "$_ws" ] && [ ! -L "$_ws" ] && [ "$(ls -A "$_ws" 2>/dev/null)" ]; then
     cp -R "$_ws/." "$DURABLE_WS/" 2>/dev/null || true
   fi
 done
-rm -rf "$REPO_DIR/suijin_agent"
-ln -sfn "$DURABLE_WS" "$REPO_DIR/suijin_agent"
-if [ -d "$REPO_DIR/suijin/suijin_agent" ] && [ ! -L "$REPO_DIR/suijin/suijin_agent" ]; then
-  rm -rf "$REPO_DIR/suijin/suijin_agent"
+rm -rf "$REPO_DIR/ziso_agent"
+ln -sfn "$DURABLE_WS" "$REPO_DIR/ziso_agent"
+if [ -d "$REPO_DIR/ziso/ziso_agent" ] && [ ! -L "$REPO_DIR/ziso/ziso_agent" ]; then
+  rm -rf "$REPO_DIR/ziso/ziso_agent"
 fi
-ln -sfn ../../suijin_agent "$REPO_DIR/suijin/suijin_agent" 2>/dev/null || \
-  ln -sfn "$DURABLE_WS" "$REPO_DIR/suijin/suijin_agent"
+ln -sfn ../../ziso_agent "$REPO_DIR/ziso/ziso_agent" 2>/dev/null || \
+  ln -sfn "$DURABLE_WS" "$REPO_DIR/ziso/ziso_agent"
 ok "workspace ready at $DURABLE_WS (reinstall-safe)"
 
 # ── 5/8 python deps (venv health check + build-header retry) ───────────
@@ -401,14 +401,14 @@ VENV_PYV=$("$VENV/bin/python" -c 'import sys; print("%d.%d" % sys.version_info[:
 [ "$VENV_PYV" = "$PYV" ] || fail "venv is python ${VENV_PYV} but python3 is ${PYV} — remove $VENV and re-run"
 ok "venv interpreter python ${VENV_PYV}"
 "$VENV/bin/pip" install --quiet --upgrade pip
-if ! "$VENV/bin/pip" install --quiet -r "$REPO_DIR/suijin/requirements.txt"; then
+if ! "$VENV/bin/pip" install --quiet -r "$REPO_DIR/ziso/requirements.txt"; then
   warn "dependency install failed — resolving build headers and retrying"
   if [ "$CHOSEN_OS" = "linux" ]; then
     sys_install build-essential "python${PYV}-dev" python3-dev || true
   else
     note "macOS: ensure Xcode command line tools are current (xcode-select --install)"
   fi
-  "$VENV/bin/pip" install --quiet -r "$REPO_DIR/suijin/requirements.txt" \
+  "$VENV/bin/pip" install --quiet -r "$REPO_DIR/ziso/requirements.txt" \
     || fail "python deps failed after retry — see output above"
 fi
 NPKGS=$( "$VENV/bin/pip" list 2>/dev/null | wc -l | tr -d ' ' )
@@ -428,11 +428,11 @@ install_pkgs() {
   note "installing: ${miss[*]}"
   if have brew; then
     brew install -q "${miss[@]}" 2>/dev/null \
-      || warn "some brew names differ on macOS — run 'suijin doctor' for hints"
+      || warn "some brew names differ on macOS — run 'ziso doctor' for hints"
   elif have apt-get; then
     $SUDO apt-get update -qq >/dev/null 2>&1 || true
     $SUDO apt-get install -y -qq "${miss[@]}" >/dev/null 2>&1 \
-      || warn "some apt packages unavailable — run 'suijin doctor' for hints"
+      || warn "some apt packages unavailable — run 'ziso doctor' for hints"
   else
     warn "no brew/apt — install manually: ${miss[*]}"
   fi
@@ -454,37 +454,37 @@ case "$TIER" in
 esac
 
 # ── 7/8 launcher + PATH ────────────────────────────────────────────────
-step "installing 'suijin' + 'suijind' launchers"
+step "installing 'ziso' + 'zisod' launchers"
 mkdir -p "$BIN_DIR"
-LAUNCHER="$BIN_DIR/suijin"
+LAUNCHER="$BIN_DIR/ziso"
 cat > "$LAUNCHER" <<EOF
 #!/usr/bin/env bash
-# Suijin launcher — generated by install.sh
-exec "$VENV/bin/python" "$REPO_DIR/suijin/modules/console/lib/cli.py" "\$@"
+# Ziso launcher — generated by install.sh
+exec "$VENV/bin/python" "$REPO_DIR/ziso/modules/console/lib/cli.py" "\$@"
 EOF
 chmod +x "$LAUNCHER"
 ok "launcher at $LAUNCHER"
 
-# suijind — the daemon by another name. Same interpreter, same repo, no
+# zisod — the daemon by another name. Same interpreter, same repo, no
 # root, no service, no ports: it runs an engagement as a child process in
 # YOUR session. (Bin dir is inside $HOME by default — no sudo anywhere.)
-DAEMON_LAUNCHER="$BIN_DIR/suijind"
+DAEMON_LAUNCHER="$BIN_DIR/zisod"
 cat > "$DAEMON_LAUNCHER" <<EOF
 #!/usr/bin/env bash
-# Suijin daemon launcher — generated by install.sh
+# Ziso daemon launcher — generated by install.sh
 # No admin rights required: a detached child process in your own session.
-exec "$VENV/bin/python" "$REPO_DIR/suijin/modules/console/lib/cli.py" suijind "\$@"
+exec "$VENV/bin/python" "$REPO_DIR/ziso/modules/console/lib/cli.py" zisod "\$@"
 EOF
 chmod +x "$DAEMON_LAUNCHER"
 ok "daemon launcher at $DAEMON_LAUNCHER"
 
 if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
-  if [ "${SUIJIN_NO_PATH_EDIT:-0}" = "1" ]; then
-    warn "PATH not edited (SUIJIN_NO_PATH_EDIT=1) — add $BIN_DIR manually"
+  if [ "${ZISO_NO_PATH_EDIT:-0}" = "1" ]; then
+    warn "PATH not edited (ZISO_NO_PATH_EDIT=1) — add $BIN_DIR manually"
   else
     for rc in "$HOME/.zshrc" "$HOME/.bashrc"; do
-      if [ -f "$rc" ] && ! grep -q "suijin PATH" "$rc" 2>/dev/null; then
-        printf '\n# suijin PATH\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
+      if [ -f "$rc" ] && ! grep -q "ziso PATH" "$rc" 2>/dev/null; then
+        printf '\n# ziso PATH\nexport PATH="%s:$PATH"\n' "$BIN_DIR" >> "$rc"
         note "updated $(basename "$rc")"
       fi
     done
@@ -493,8 +493,8 @@ if [[ ":$PATH:" != *":$BIN_DIR:"* ]]; then
 fi
 
 # ── 8/8 verify ─────────────────────────────────────────────────────────
-step "verifying installation (suijin doctor)"
-if "$VENV/bin/python" "$REPO_DIR/suijin/modules/console/lib/cli.py" doctor; then
+step "verifying installation (ziso doctor)"
+if "$VENV/bin/python" "$REPO_DIR/ziso/modules/console/lib/cli.py" doctor; then
   ok "doctor passed"
 else
   warn "doctor reported issues above — usually missing optional tools"

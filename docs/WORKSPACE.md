@@ -1,16 +1,16 @@
 # Workspace layout
 
-Suijin state lives in exactly two places:
+Ziso state lives in exactly two places:
 
-1. **The product repository** (`~/suijin`) — code, tests, docs, shipped assets.
+1. **The product repository** (`~/ziso`) — code, tests, docs, shipped assets.
    No engagement data, target-derived source, screenshots, or generated
    artifacts are committed.
-2. **The runtime root** (`~/.suijin`) — all operator/runtime data.
+2. **The runtime root** (`~/.ziso`) — all operator/runtime data.
 
 ## Runtime root
 
 ```
-~/.suijin/
+~/.ziso/
   config/            config.json, .env, providers.json, credentials, authorizations,
                      prompts/, skills/
   browser/           auth-profile/ (persistent login), sessions/ (cookie jars)
@@ -28,7 +28,7 @@ Suijin state lives in exactly two places:
 ## Engagement folder
 
 ```
-~/.suijin/engagements/<slug>/
+~/.ziso/engagements/<slug>/
   engagement.json    name, target/program, status, timestamps
   events.jsonl       audit trail (the path shown in Finding History)
   home/              disposable agent sandbox
@@ -40,7 +40,7 @@ Suijin state lives in exactly two places:
 Generated data for a live engagement belongs **inside its folder**. The
 top-level `artifacts/` directory is only the fallback for tools that run before
 an engagement is set. Findings store `engagement` (chat id) and the UI derives
-the audit path from `~/.suijin/engagements/<engagement>/events.jsonl`.
+the audit path from `~/.ziso/engagements/<engagement>/events.jsonl`.
 
 ### Deleting a chat
 

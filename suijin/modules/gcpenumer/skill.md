@@ -1,3 +1,0 @@
-# gcpenumer
-
-Requires gcloud. 

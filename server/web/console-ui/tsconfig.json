@@ -18,10 +18,27 @@
     "rootDir": ".",
     "outDir": "dist",
     "paths": {
-      "@/*": ["src/*"],
-      "@zero/*": ["zero/src/*"]
+      "@/*": [
+        "src/*"
+      ],
+      "@zero/*": [
+        "zero/src/*"
+      ],
+      "@0/engine/shared": [
+        "vendor/engine/src/shared/index.ts"
+      ],
+      "@0/engine/shared/*": [
+        "vendor/engine/src/shared/*"
+      ],
+      "@0/engine/dist/shared/*": [
+        "vendor/engine/src/shared/*"
+      ]
     },
-    "types": ["vite/client"]
+    "types": [
+      "vite/client"
+    ]
   },
-  "include": ["src"]
+  "include": [
+    "src"
+  ]
 }

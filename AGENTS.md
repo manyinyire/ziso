@@ -58,13 +58,13 @@ No hardcoded values in committed artifacts, ever:
   Safety floors (the hard-guardrail denylist) are deliberately
   hardcoded — do not move them to config.
 
-`suijin/tests/ops/test_no_hardcode.py` is the tripwire (secrets,
+`ziso/tests/ops/test_no_hardcode.py` is the tripwire (secrets,
 machine paths, package-tree writes). Engagement tokens for its scan
 come from local-only `agent-vault/targets.txt` — never committed.
 
 ## One environment's fix must not break another (PERMANENT operator ruling, 2026-10-26)
 
-Suijin runs on macOS, Linux, inside containers, over OrbStack and
+Ziso runs on macOS, Linux, inside containers, over OrbStack and
 Docker, on 8-color terminals and headless shells. Every fix must work
 EVERYWHERE or degrade gracefully at its own boundary:
 
@@ -89,7 +89,7 @@ default assistant behavior:
   You are the monitor. You work while agents work.
 - Post-compaction: your first action is reading
   ~/.opencode/plan/overnight-hunt.md (the queue) and
-  ~/.suijin/config/config.json (scope), then executing the next item. The
+  ~/.ziso/config/config.json (scope), then executing the next item. The
   `hunt` agent mode + /hunt command embed these rules — prefer them for hunts.
 - Confirmed findings: paste-ready draft on ~/Desktop same session, recorded in
   the findings store (swarm.db findings_v2) with AI-defined severity. Severity
@@ -98,12 +98,12 @@ default assistant behavior:
   unacceptable outcome.
 
 
-## Runtime data lives only in ~/.suijin (operator ruling, 2026-11-24)
+## Runtime data lives only in ~/.ziso (operator ruling, 2026-11-24)
 
-- The product repository (`~/suijin`) contains code, tests, docs, and shipped
+- The product repository (`~/ziso`) contains code, tests, docs, and shipped
   assets only. Engagement data never enters it: no target source clones,
   screenshots, evidence, artifacts, or target names in comments/tests/docs.
-- All runtime state lives under `~/.suijin`:
+- All runtime state lives under `~/.ziso`:
   `config/`, `browser/`, `intel/`, `engagements/<slug>/`, `artifacts/`,
   `logs/`, `swarm/`, `mesh/`, `cache/`, `tmp/`, `backups/`.
 - One engagement folder per chat: `engagement.json`, `events.jsonl`, `home/`,
@@ -112,8 +112,8 @@ default assistant behavior:
 - Every engagement gets `engagement.json` before agents start; findings point
   to their chat and `events.jsonl` audit path. Rebuild
   `engagements/index.json` with `python scripts/rebuild_engagement_index.py`.
-- No Suijin state outside `~/suijin` and `~/.suijin`: no `~/0`, `~/.0`,
-  `~/suijin_agent`, Desktop screenshots, stale launch agents, or temp copies.
+- No Ziso state outside `~/ziso` and `~/.ziso`: no `~/0`, `~/.0`,
+  `~/ziso_agent`, Desktop screenshots, stale launch agents, or temp copies.
   Operator-requested submission reports are the one deliberate exception: the
   finding export writes them to `~/Desktop` as deliverables, not runtime state.
 

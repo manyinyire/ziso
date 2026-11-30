@@ -1,0 +1,10 @@
+Ziso is derived from Suijin (formerly Medusa), originally developed by
+William Jiang (0xwi11iam): https://github.com/0xwi11iam/Suijin
+
+The Ziso fork renames the application and adjusts its build, packaging,
+and verification setup. Original authorship is retained here; the Ziso
+name does not imply that the upstream author maintains this fork.
+
+The project remains licensed under AGPL-3.0-or-later; see LICENSE.
+Bundled third-party components retain their own license and attribution
+notices, including the console's zero/ and vendor/ trees.

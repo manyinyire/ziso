@@ -38,7 +38,7 @@ def main() -> int:
 
         # the live landing uses the standard composer, not the legacy
         # aria-label input — target it by placeholder
-        hero_input = page.get_by_placeholder("Ask Suijin")
+        hero_input = page.get_by_placeholder("Ask Ziso")
         if hero_input.count() == 0:
             print("  hero composer not found — dumping visible text:")
             print("  |", page.locator("body").inner_text()[:400].replace("\n", " | ")[:400])

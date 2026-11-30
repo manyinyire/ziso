@@ -41,7 +41,7 @@ const scopeLabel = (scope: string, shared: boolean) => ({
 
 /** Inventory stays compact; the selected skill opens in the chat editor.
  * One honest grid — every skill lives in the workspace library, there is no
- * installed/built-in split (that was zero's taxonomy, not Suijin's). */
+ * installed/built-in split (that was zero's taxonomy, not Ziso's). */
 export function SkillsLibrary({ skills, loading, error, onSelect, onCreate, disabled = false, shared = false, canCreate = true, onRetry }: {
   skills: SkillLibraryItem[];
   loading: boolean;

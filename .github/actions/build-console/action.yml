@@ -1,0 +1,19 @@
+name: Build Ziso console
+description: Install, test, and bundle the browser console from a clean checkout.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+      with:
+        version: 10.29.3
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+        cache: pnpm
+        cache-dependency-path: server/web/console-ui/pnpm-lock.yaml
+    - shell: bash
+      working-directory: server/web/console-ui
+      run: |
+        pnpm install --frozen-lockfile --ignore-scripts
+        pnpm test
+        pnpm run build

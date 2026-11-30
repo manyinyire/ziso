@@ -8,20 +8,20 @@ same graph.
 ## Backends
 
 - **ladybug** — embedded Cypher database, one file at
-  `~/.suijin/intel/knowledge_graph.ladybug`. No Docker, no server. Each
+  `~/.ziso/intel/knowledge_graph.ladybug`. No Docker, no server. Each
   operation opens the file, runs, and closes; a short lock retry lets the
   web process and agent subprocesses share it.
-- **json** — `~/.suijin/intel/knowledge_graph.json`, human-readable fallback
+- **json** — `~/.ziso/intel/knowledge_graph.json`, human-readable fallback
   and the operator-owned `methodology` branch.
 - **neo4j** — optional external server; see `kg_backend.py`.
 
-Switch in `~/.suijin/config/config.json`:
+Switch in `~/.ziso/config/config.json`:
 
 ```json
 { "kg_backend": "ladybug" }
 ```
 
-Optional path override: `"ladybug_path": "~/.suijin/intel/knowledge_graph.ladybug"`.
+Optional path override: `"ladybug_path": "~/.ziso/intel/knowledge_graph.ladybug"`.
 
 ## Migration
 

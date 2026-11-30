@@ -37,7 +37,7 @@ export function sortSidebarChats(rows: SessionRailRow[], sort: "updated" | "name
 
 const STATUS_WORDS: Record<string, string> = {
   ready: "Ready",
-  idle: "Ready", // Suijin's word for a session waiting for its next message; 0's table did not know it, and a same-titled row read "undefined · 6 messages"
+  idle: "Ready", // Ziso's word for a session waiting for its next message; 0's table did not know it, and a same-titled row read "undefined · 6 messages"
   working: "Responding",
   cancelling: "Stopping",
   waiting: "Waiting for you",

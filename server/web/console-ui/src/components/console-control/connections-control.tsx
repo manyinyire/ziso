@@ -28,7 +28,7 @@ const supportsEndpoint: Record<string, true> = { deepseek: true, anthropic: true
 // A saved key is "key saved · untested" until the operator runs Verify all,
 // which fires one real 1-token call per configured provider and caches the
 // live state: verified / failing (code) / key saved · untested.
-const DIAG_CACHE_KEY = "suijin-provider-diagnostics";
+const DIAG_CACHE_KEY = "ziso-provider-diagnostics";
 const DIAG_CACHE_TTL = 10 * 60 * 1000;
 
 function readDiagCache(): Record<string, { valid: boolean; reason: string | null; message: string }> {

@@ -1,5 +1,5 @@
 /**
- * The operations API and the data hub, typed — everything Suijin knows about itself.
+ * The operations API and the data hub, typed — everything Ziso knows about itself.
  *
  * Reading is polled (the console is a polling console); every action goes through the same
  * routes the terminal's control hub uses, and invalidates everything under "ops".

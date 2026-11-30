@@ -81,7 +81,7 @@ if __name__ == "__main__":
         print(f"SUSPECT ROW COUNT: {len(rows)}", file=sys.stderr)
     widths = {len(r) for r in rows}
     grid = compress(rows)
-    out = Path("suijin/assets/dragon_banner.json")
+    out = Path("ziso/assets/dragon_banner.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(grid))
     # glyph-only preview for eyeballing

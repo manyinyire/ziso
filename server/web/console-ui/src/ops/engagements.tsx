@@ -272,7 +272,7 @@ function OverviewTab({ detail }: { detail: EngagementDetail }) {
         <Panel title="Agents" description="Who wrote the journal." flush>
           <Table>
             <TableBody>
-              {!agents.length && <EmptyRow colSpan={2}>{detail.kind === "chat" ? "Suijin itself — a chat is a conversation, not a hunt." : "No agent on record."}</EmptyRow>}
+              {!agents.length && <EmptyRow colSpan={2}>{detail.kind === "chat" ? "Ziso itself — a chat is a conversation, not a hunt." : "No agent on record."}</EmptyRow>}
               {agents.map(([agent, count]) => (
                 <TableRow key={agent}>
                   <Td><Mono>{agent}</Mono>{agentModels[agent] && <span className="ml-2 text-[11px] text-muted-foreground">{agentModels[agent]}</span>}</Td>

@@ -1,6 +1,6 @@
 /**
  * The sidebar's filing and its disambiguation line, pinned. Both were inferred from screenshots
- * before: a row reading "undefined · 6 messages" (Suijin's `idle` status is not in 0's table), and
+ * before: a row reading "undefined · 6 messages" (Ziso's `idle` status is not in 0's table), and
  * a no-target run that a journey expected to see although blank sessions are hidden by design.
  */
 import { describe, expect, it } from "vitest";
@@ -44,9 +44,9 @@ describe("where a session files", () => {
 });
 
 describe("the line that tells two same-titled chats apart", () => {
-  it("names every status Suijin uses — never 'undefined'", () => {
+  it("names every status Ziso uses — never 'undefined'", () => {
     const statuses = ["idle", "ready", "working", "cancelling", "waiting", "failed", "closed"];
-    const rows = statuses.map((status, index) => live(`session-${index}`, "Use the suijin_doctor tool", { status: status as Session["status"] }));
+    const rows = statuses.map((status, index) => live(`session-${index}`, "Use the ziso_doctor tool", { status: status as Session["status"] }));
     const details = [...sidebarChatDetails(rows).values()];
     expect(details.every(line => !line.includes("undefined"))).toBe(true);
     expect(details[0]).toBe("Ready · 6 messages · session-");     // idle: ready for the next message

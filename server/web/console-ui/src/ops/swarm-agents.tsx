@@ -341,9 +341,9 @@ export function SpawnPanel({ overview }: { overview: OpsOverview }) {
             <Crosshair className="size-3.5" aria-hidden="true" /> The coordinator is not running — agents register with it. Start it from the Coordinator panel first.
           </div>
         )}
-        {nBoxed > 0 && !engine && <div>Boxed agents need a container engine that is already running (OrbStack or Docker). Suijin never starts one for you.</div>}
+        {nBoxed > 0 && !engine && <div>Boxed agents need a container engine that is already running (OrbStack or Docker). Ziso never starts one for you.</div>}
         {nBoxed > 0 && engine && !image && <div>The sandbox image is not built — build it under Boxes first.</div>}
-        {ready && !boxedBlocked && <div>Each host agent is a full Suijin process (about 220 MB); each boxed agent about 160 MB. A plan that does not fit in free memory is refused with the largest safe count.</div>}
+        {ready && !boxedBlocked && <div>Each host agent is a full Ziso process (about 220 MB); each boxed agent about 160 MB. A plan that does not fit in free memory is refused with the largest safe count.</div>}
       </div>
     </Panel>
   );

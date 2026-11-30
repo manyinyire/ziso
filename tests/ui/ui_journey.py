@@ -34,8 +34,8 @@ def main():
         page.wait_for_timeout(9000)
         page.screenshot(path=str(SHOTS / "01-landing.png"))
         body = page.inner_text("body")
-        check("app boots (title suijin)", page.title() == "suijin", page.title())
-        check("sidebar brand Suijin", "Suijin" in body)
+        check("app boots (title ziso)", page.title() == "ziso", page.title())
+        check("sidebar brand Ziso", "Ziso" in body)
         check("host cluster (My Mac)", "My Mac" in body)
         check("new engagement + new swarm", "New engagement" in body and "New swarm" in body)
         check("no YOLO autonomy selector", "YOLO" not in body)
@@ -73,7 +73,7 @@ def main():
         page.goto(f"{BASE}/settings", wait_until="domcontentloaded")
         page.wait_for_timeout(5000)
         b = page.inner_text("body")
-        check("settings show Suijin keys", "Turn cap" in b or "Autopilot" in b)
+        check("settings show Ziso keys", "Turn cap" in b or "Autopilot" in b)
         page.screenshot(path=str(SHOTS / "09-settings-detail.png"))
 
         # 5. errors

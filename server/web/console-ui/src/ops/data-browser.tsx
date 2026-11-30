@@ -1,5 +1,5 @@
 /**
- * The data hub, browsable: every place Suijin keeps data, grouped, with its live rows — and the
+ * The data hub, browsable: every place Ziso keeps data, grouped, with its live rows — and the
  * Python door printed beside them for plugins and scripts.
  */
 import { useMemo, useState, type ReactNode } from "react";
@@ -14,7 +14,7 @@ import { JsonScalar } from "@/console/json-view";
 import { useCatalog, useStoreKinds, useStoreRows, type Catalog, type StoreInfo } from "./api";
 import { ErrorNote, JsonDialog, Mono, StateBadge, Td, Th } from "./ui";
 
-const SNIPPET = `from suijin.server.web import data_hub
+const SNIPPET = `from ziso.server.web import data_hub
 
 stores = data_hub.catalog()                       # every store, with live row counts
 agents = data_hub.read("swarm.agents")["rows"]    # rows, as plain dicts
@@ -27,7 +27,7 @@ def changed(store_id, payload):
 unwatch = data_hub.watch(changed)                 # also published on the mesh bus as /data/change`;
 
 const SENSITIVITY = {
-  public: { label: "public", tone: "neutral" as const, hint: "shipped with Suijin or harmless on its own" },
+  public: { label: "public", tone: "neutral" as const, hint: "shipped with Ziso or harmless on its own" },
   operator: { label: "operator", tone: "sky" as const, hint: "your own state; secrets are masked before anything reaches this page" },
   secret: { label: "secret", tone: "amber" as const, hint: "credentials — only names and counts ever leave the process" },
 };

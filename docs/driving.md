@@ -20,28 +20,28 @@ reproduced here BEFORE the fix lands.
   streaming, capped by `--max-iters` (default 8 — cents per review).
 - `--slow SECS`: fake provider holds each turn N seconds — for testing
   pause/resume while the "LLM" is stuck mid-turn.
-- `--ws DIR`: isolated `SUIJIN_WORKSPACE` for reproducible runs.
+- `--ws DIR`: isolated `ZISO_WORKSPACE` for reproducible runs.
 
 ## Drive
 
 ```
-printf 'focus on /admin\r'  > /tmp/suijin_drive/in.pipe   # type + Enter
-printf '\x1b\x1b'           > /tmp/suijin_drive/in.pipe   # ESC ESC (pause)
-printf '\t'                 > /tmp/suijin_drive/in.pipe   # Tab (mode cycle)
-printf '/cost\r'            > /tmp/suijin_drive/in.pipe   # pause command
-printf '/quit\r'            > /tmp/suijin_drive/in.pipe   # end + save .sje
+printf 'focus on /admin\r'  > /tmp/ziso_drive/in.pipe   # type + Enter
+printf '\x1b\x1b'           > /tmp/ziso_drive/in.pipe   # ESC ESC (pause)
+printf '\t'                 > /tmp/ziso_drive/in.pipe   # Tab (mode cycle)
+printf '/cost\r'            > /tmp/ziso_drive/in.pipe   # pause command
+printf '/quit\r'            > /tmp/ziso_drive/in.pipe   # end + save .sje
 ```
 
 ## Read
 
 ```
 .venv/bin/python scripts/tui_drive.py --screen --lines 50   # last screen (ANSI-stripped)
-tail -c 4000 /tmp/suijin_drive/out.log                      # raw frames
-cat /tmp/suijin_drive/exit.json                             # outcome
-cat /tmp/suijin_reader_crash.log 2>/dev/null                # input-reader crashes (always logged)
+tail -c 4000 /tmp/ziso_drive/out.log                      # raw frames
+cat /tmp/ziso_drive/exit.json                             # outcome
+cat /tmp/ziso_reader_crash.log 2>/dev/null                # input-reader crashes (always logged)
 ```
 
-`SUIJIN_DRIVE_DEBUG=1` on launch also logs every keystroke the reader
+`ZISO_DRIVE_DEBUG=1` on launch also logs every keystroke the reader
 sees (`/tmp/rig_keys.log`) — for delivery-path debugging.
 
 ## Ground truth beyond the screen

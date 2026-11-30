@@ -1,4 +1,4 @@
-// suijin: copied verbatim from 0 packages/engine/src/shared/reproduction.ts @ 78d453c0
+// ziso: copied verbatim from 0 packages/engine/src/shared/reproduction.ts @ 78d453c0
 /**
  * Proof by local reproduction: data model, wording and claim gate (pure).
  *

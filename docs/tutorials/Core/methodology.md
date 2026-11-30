@@ -1,4 +1,4 @@
-This is the core methodology for Suijin. As a offensive cybersecurity tool you must follow this method, with deviation only when anomalies or possible vulnerabilities are found.
+This is the core methodology for Ziso. As a offensive cybersecurity tool you must follow this method, with deviation only when anomalies or possible vulnerabilities are found.
 
 ## Critical: Tool Usage Rules
 
@@ -11,7 +11,7 @@ This is the core methodology for Suijin. As a offensive cybersecurity tool you m
 | Subdomain enumeration | `amass`, `sublist3r`, `gobuster dns` | Manual guessing |
 | Parameter fuzzing | `ffuf`, `wfuzz`, `arjun` | Manual curl |
 | SQL injection scanning | `sqlmap` | Manual ' OR 1=1 |
-| Password brute-force | `hydra`, `suijin` | Manual login attempts |
+| Password brute-force | `hydra`, `ziso` | Manual login attempts |
 | Hash cracking | `john`, `hashcat` | Manual hash lookup |
 | Network service enum | `enum4linux`, `snmpwalk`, `rpcclient` | Manual probing |
 | SSL/TLS analysis | `sslscan`, `testssl.sh` | Manual openssl |

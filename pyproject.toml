@@ -1,15 +1,16 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "suijin"
+name = "ziso"
 version = "7.3.1"
-description = "Suijin — the autonomous red team (formerly Medusa)"
+description = "Ziso — autonomous security testing platform"
 readme = "README.md"
-license = { text = "AGPL-3.0-or-later" }
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
-authors = [{ name = "William Jiang" }]
+maintainers = [{ name = "Ziso maintainers" }]
 keywords = ["security", "pentesting", "red-team", "agent", "llm"]
 # Full toolset (module packs under Modules/) requires a repo checkout —
 # see README "Packaging". The wheel ships every core tool.
@@ -33,10 +34,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dev = ["hypothesis", "pytest", "pytest-asyncio", "pytest-cov", "pytest-timeout", "ruff", "build"]
 # Neo4j knowledge-graph backend (kg_backend=neo4j + a local server).
 # JSON stays the zero-dependency default; the extra makes the switch turnkey.
 kg = ["neo4j>=5,<7"]
-# Browser layer (live cookie jar / `suijin auth`, DOM execution). Base
+# Browser layer (live cookie jar / `ziso auth`, DOM execution). Base
 # installs stay browser-free — headless boxes don't pay for Chromium.
 # After installing: playwright install chromium  (engines are shared
 # with patchright). Without this extra, paste-mode auth and all HTTP
@@ -47,18 +49,21 @@ browser = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/0xwi11iam/Suijin"
+Homepage = "https://github.com/manyinyire/Ma1"
 
 [project.scripts]
-suijin = "suijin.modules.console.lib.cli:main"
+ziso = "ziso.modules.console.lib.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["suijin*"]
-exclude = ["suijin.tests*", "webui*"]
+include = ["ziso*"]
+exclude = ["ziso.tests*", "webui*"]
 
 [tool.setuptools.package-data]
 # Non-Python assets the runtime reads — a wheel without these is broken.
-suijin = [
+ziso = [
+    "ui/dist/*",
+    "ui/dist/assets/*",
+    "ui/dist/zero/*",
     "version.json",
     "marketplace_index.json",
     "server/agent/lib/prompts/*.py",
@@ -75,7 +80,7 @@ suijin = [
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["suijin/tests"]
+testpaths = ["ziso/tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
@@ -90,10 +95,11 @@ markers = [
     "timeout(seconds): per-test timeout, enforced by pytest-timeout",
 ]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
-source = ["suijin"]
-omit = ["suijin/lab/*", "suijin/tests/*", "suijin_agent/*", "suijin/modules/*/main.py", "suijin/modules/*/entry.py"]
+source = ["ziso"]
+omit = ["ziso/lab/*", "ziso/tests/*", "ziso_agent/*", "ziso/modules/*/main.py", "ziso/modules/*/entry.py"]
 
 [tool.coverage.report]
 fail_under = 56
@@ -106,7 +112,7 @@ exclude_lines = [
 [tool.ruff]
 target-version = "py310"
 line-length = 120
-exclude = ["suijin/lab/", "suijin_agent/", "__pycache__/", ".git/"]
+exclude = ["ziso/lab/", "ziso_agent/", "__pycache__/", ".git/"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B", "SIM", "I"]
@@ -118,7 +124,7 @@ ignore = ["E501", "B904", "B007", "E401", "E701", "E702", "E402"]
 
 [tool.ruff.lint.per-file-ignores]
 # Vendored third-party pack implementations (manifest.json = pack marker)
-"suijin/modules/*/main.py" = ["E", "F", "W", "B", "SIM", "I"]
+"ziso/modules/*/main.py" = ["E", "F", "W", "B", "SIM", "I"]
 # Package __init__ files re-export via star imports by design.
 "**/__init__.py" = ["F403", "F401", "F405"]
 
@@ -128,6 +134,10 @@ indent-style = "space"
 
 [tool.pyright]
 typeCheckingMode = "basic"
-exclude = ["suijin/lab/", "suijin_agent/", "__pycache__/"]
+exclude = ["ziso/lab/", "ziso_agent/", "__pycache__/"]
 reportMissingImports = false
 reportOptionalMemberAccess = false
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI declares request bodies with immutable dependency markers.
+extend-immutable-calls = ["fastapi.Body"]

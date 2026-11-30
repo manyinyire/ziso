@@ -10,7 +10,7 @@ export const isCancellation = (text?: string) => Boolean(text && /^(?:This opera
 const active = (worker: ConsoleWorker) => ["running", "queued"].includes(worker.status);
 /** What one agent is doing, in a line: its own account when it has given one, else what its
  *  transcript shows, else the generic word for its status. An agent that is not running says what
- *  it is waiting for (Suijin agents journal their state); "Thinking…" is only ever the truth for
+ *  it is waiting for (Ziso agents journal their state); "Thinking…" is only ever the truth for
  *  an agent that IS running and has not said anything yet (2026-11-28). */
 export function workerProgress(worker: ConsoleWorker): string {
   if (isCancellation(worker.error)) return "Stopped";

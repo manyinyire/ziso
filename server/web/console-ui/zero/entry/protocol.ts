@@ -8,7 +8,7 @@
 
 export type HeroPermissions = "recon" | "exploitation" | "maximum";
 export type HeroMode = "bbp" | "vdp" | "ctf" | "pentest";
-/** What a submission starts: a CHAT with Suijin (the default) or an ENGAGEMENT (a hunt). */
+/** What a submission starts: a CHAT with Ziso (the default) or an ENGAGEMENT (a hunt). */
 export type HeroKind = "chat" | "engagement";
 
 export const HERO_PERMISSIONS: readonly HeroPermissions[] = ["recon", "exploitation", "maximum"];
@@ -19,12 +19,12 @@ export const HERO_DEFAULT_KIND: HeroKind = "chat";
 /** Mirrors the composer's own cap, so a paste larger than the chat accepts is refused here too. */
 export const HERO_MAX_TEXT = 32_000;
 /** Session-storage key for an unsubmitted landing draft. Shared by both documents (same origin, same tab). */
-export const HERO_DRAFT_KEY = "suijin-hero-draft";
+export const HERO_DRAFT_KEY = "ziso-hero-draft";
 export const HERO_MAX_FILES = 20;
 
 /** Parent → child. Sent once the frame reports ready, and again whenever one of these changes. */
 export interface HeroStateMessage {
-  type: "suijin:hero:state";
+  type: "ziso:hero:state";
   permissions: HeroPermissions;
   mode: HeroMode;
   kind: HeroKind;
@@ -33,16 +33,16 @@ export interface HeroStateMessage {
 }
 /** Parent → child. A session now exists for the submission; the console owns the prompt. */
 export interface HeroAcceptedMessage {
-  type: "suijin:hero:accepted";
+  type: "ziso:hero:accepted";
 }
 /** Parent → child. No session was created; the frame keeps the prompt and shows why. */
 export interface HeroRejectedMessage {
-  type: "suijin:hero:rejected";
+  type: "ziso:hero:rejected";
   reason: string;
 }
 /** Child → parent. `files` are structured-cloned File objects (text scope documents for the engagement inbox). */
 export interface HeroSubmitMessage {
-  type: "suijin:hero:submit";
+  type: "ziso:hero:submit";
   model?: string;
   text: string;
   permissions: HeroPermissions;
@@ -51,20 +51,20 @@ export interface HeroSubmitMessage {
   files: File[];
 }
 export interface HeroReadyMessage {
-  type: "suijin:hero:ready";
+  type: "ziso:hero:ready";
 }
 export interface HeroHistoryMessage {
-  type: "suijin:hero:history";
+  type: "ziso:hero:history";
 }
 /** Child → parent. A selector changed on the landing; the console remembers it for next time. */
 export interface HeroSelectMessage {
-  type: "suijin:hero:select";
+  type: "ziso:hero:select";
   permissions: HeroPermissions;
   mode: HeroMode;
   kind: HeroKind;
 }
 export interface HeroNavigateMessage {
-  type: "suijin:hero:navigate";
+  type: "ziso:hero:navigate";
   to: string;
 }
 
@@ -86,7 +86,7 @@ export function parseHeroSubmit(
 ): HeroSubmitMessage | null {
   if (!data || typeof data !== "object") return null;
   const record = data as Record<string, unknown>;
-  if (record.type !== "suijin:hero:submit" || typeof record.text !== "string") return null;
+  if (record.type !== "ziso:hero:submit" || typeof record.text !== "string") return null;
   const text = record.text.trim().slice(0, HERO_MAX_TEXT);
   if (!text) return null;
   // The composer's model rides along: the spawned hunt must think with exactly
@@ -96,7 +96,7 @@ export function parseHeroSubmit(
     ? record.files.filter((item): item is File => typeof File !== "undefined" && item instanceof File).slice(0, HERO_MAX_FILES)
     : [];
   return {
-    type: "suijin:hero:submit",
+    type: "ziso:hero:submit",
     text,
     permissions: isHeroPermissions(record.permissions) ? record.permissions : fallback.permissions,
     mode: isHeroMode(record.mode) ? record.mode : fallback.mode,

@@ -79,7 +79,7 @@ if __name__ == "__main__":
     rows = parse(sys.argv[1] if len(sys.argv) > 1 else "/tmp/nd_segments.txt")
     print(f"rows: {len(rows)}", file=sys.stderr)
     art = build(rows)
-    with open("suijin/assets/banner.ans", "w") as fh:
+    with open("ziso/assets/banner.ans", "w") as fh:
         fh.write(art)
     n_rows = len(art.rstrip("\n").split("\n"))
     xs_len = None

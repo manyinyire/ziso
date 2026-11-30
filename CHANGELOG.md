@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes to Suijin.
+All notable changes to Ziso.
 
-> **Note**: this project was renamed **Medusa -> Suijin** at v2.12.0.
+> **Note**: this project was renamed **Medusa -> Ziso** at v2.12.0.
 > Entries below were written under the Medusa name at the time; command and
 > path examples have been updated to the new names.
 
@@ -26,21 +26,21 @@ backoff, session teardown, and nothing hardcoded, ever).
 ### box adopt — bring your own container (2026-10-24)
 
 The escape hatch for "the managed box misbehaves on my setup": point
-suijin at a container you already run and it provisions INTO it.
+ziso at a container you already run and it provisions INTO it.
 
-- `suijin box adopt <name>` — probes the container (starting it if
+- `ziso box adopt <name>` — probes the container (starting it if
   stopped), warns on non-debian bases (apt chains miss honestly),
   persists `container.name`, then runs the standard build against it.
   Every engine call routes through `box_name()`; `unadopt` reverts.
 - adopted containers get no live mount, so the source tree tar-streams
-  to `/opt/suijin` (agent-vault/.venv/.git excluded — secrets and bulk
+  to `/opt/ziso` (agent-vault/.venv/.git excluded — secrets and bulk
   never cross) and pipx installs from there; existing venvs refresh
   in place instead of erroring on re-adopt.
 - **destroy NEVER deletes an adopted container** — it removes only
-  suijin's footprint inside (workspace, tree, profile dropin; explicit
+  ziso's footprint inside (workspace, tree, profile dropin; explicit
   /opt paths) and says so; the typed confirm reads `clean <name>`.
 - field-proven on a throwaway docker container: adopt → base + stream
-  + toolchain in 92s (suijin 7.2.0 runs inside, tools resolve, config
+  + toolchain in 92s (ziso 7.2.0 runs inside, tools resolve, config
   synced), destroy cleaned the footprint while `docker ps` still
   showed the container running.
 
@@ -54,7 +54,7 @@ suijin at a container you already run and it provisions INTO it.
 
 ### box: full engine compatibility + clean build rows + `box shell` (2026-10-24)
 
-Suijin supports OrbStack and Docker with full compatibility for both
+Ziso supports OrbStack and Docker with full compatibility for both
 (operator manual-tests OrbStack now; Docker later):
 
 - engine detection is platform-aware: OrbStack is macOS-only — a Linux
@@ -79,7 +79,7 @@ Suijin supports OrbStack and Docker with full compatibility for both
   paths) AND `~/.bashrc` (interactive sessions). Verified live: pip
   (~/.local/bin), SDK (google-cloud-sdk/bin), go (~/go/bin) and sbin
   tools all resolve in login, interactive, and `box shell` sessions.
-- `suijin box shell` — straight into an interactive bash in the box,
+- `ziso box shell` — straight into an interactive bash in the box,
   no drift ceremony (`enter` keeps that job).
 
 ### nothing hardcoded — the 2026-10-23 sweep (PERMANENT ruling)
@@ -106,7 +106,7 @@ The sweep found and fixed real violations:
   example.com; docstrings quoting engagement metrics genericized.
 - **machine paths scrubbed**: backup script defaults derive from
   $HOME; no username left in any tracked file.
-- `suijin/tests/ops/test_no_hardcode.py` is the standing tripwire:
+- `ziso/tests/ops/test_no_hardcode.py` is the standing tripwire:
   secret-shaped strings must be synthetic, no machine-specific paths,
   no package-tree writes. Engagement tokens for its scan come from
   local-only `agent-vault/targets.txt` (absent on CI = that half
@@ -150,16 +150,16 @@ was returned.
 ### box config + provider-key plumbing (2026-10-23 — the 5-second engagement crash)
 
 A box engagement crashed seconds after state resumed: the box had no
-`~/.suijin/config`, so the config loader fell back to the package dir —
+`~/.ziso/config`, so the config loader fell back to the package dir —
 which inside the box is the LIVE-MOUNTED HOST REPO. It read the repo's
 keyless `.env` ("API key not set") and wrote the model picker's choice
 back INTO the host tree. Both halves fixed:
 
-- The box profile now exports `SUIJIN_CONFIG`/`SUIJIN_ENV` pointing at
-  the synced workspace (`/opt/suijin-ws/{config.json,.env}`) — the box
+- The box profile now exports `ZISO_CONFIG`/`ZISO_ENV` pointing at
+  the synced workspace (`/opt/ziso-ws/{config.json,.env}`) — the box
   reads and writes its OWN config, never the mounted repo.
 - `.env` is a first-class sync item: the host workspace `.env`
-  (SUIJIN_ENV override wins) rides along on every sync, chmod 600 in
+  (ZISO_ENV override wins) rides along on every sync, chmod 600 in
   the box. Provider keys were previously never synced at all.
 - `profile` and `config` stages re-run on every build (they were
   "already done (resumed)" — a resumed box could never pick up new
@@ -183,8 +183,8 @@ back INTO the host tree. Both halves fixed:
   `prereqs` already present in pack manifests are now consumed: doctor
   skips dependencies that don't apply to the host OS and annotates
   missing ones with their declared prerequisites.
-- `suijin tools --manifest` prints the whole contract (platforms,
-  prereqs, this host's first install line); `suijin modules` shows
+- `ziso tools --manifest` prints the whole contract (platforms,
+  prereqs, this host's first install line); `ziso modules` shows
   pack-declared platforms and prerequisites.
 - The box consumes the manifest: one batched apt probe by PACKAGE name
   (ldap-utils ships ldapsearch), fallback chains on probe miss, pip
@@ -206,7 +206,7 @@ back INTO the host tree. Both halves fixed:
   `crackmapexec`; az and gcloud got real Kali paths (apt / official
   tarball); playwright installs the 280MB headless shell instead of
   1.3GB of every engine.
-- Drift and `suijin box status` use the declared presence checks, so
+- Drift and `ziso box status` use the declared presence checks, so
   python-module dependencies no longer read as "5 tools pending" on a
   fully built box.
 
@@ -217,7 +217,7 @@ back INTO the host tree. Both halves fixed:
   choice is consulted before any prompt.
 
 ### fixes
-- `suijin box build` clobbered its own per-tool records with a stale
+- `ziso box build` clobbered its own per-tool records with a stale
   pre-toolchain snapshot (summary said `tools 0/2` after a green
   install); the tools stage now reconciles every build and the summary
   counts only the current `container.tools` list (a stale record had
@@ -225,7 +225,7 @@ back INTO the host tree. Both halves fixed:
 - `psutil<6.0` → `<8.0`: Kali rolling ships Python 3.14, where 5.x has
   no wheel and pip tried to compile it with no compiler in the box.
 - `version.json` bumped to 7.2.0 — the tagged release was still
-  reporting `suijin 7.1.0` because this file is the version source.
+  reporting `ziso 7.1.0` because this file is the version source.
 - BBP report triage section referenced an undefined `_render_triage`
   (typo for `_render_triage_inline`); the dormant wiring now renders.
 
@@ -235,8 +235,8 @@ back INTO the host tree. Both halves fixed:
 The doctrine shift: depth over volume, proof that stays provable, and
 a sealed box to run it all in.
 
-- **the box — `suijin box`** — a sealed linux environment (orbstack
-  first, docker fallback, overridable) that runs suijin and its tools:
+- **the box — `ziso box`** — a sealed linux environment (orbstack
+  first, docker fallback, overridable) that runs ziso and its tools:
   build/start/stop/enter/status/refresh/destroy verbs plus a curses
   manager tui. Host config, packs and prompts sync one-way into the
   box (nothing the box generates flows back); entering detects drift
@@ -268,7 +268,7 @@ a sealed box to run it all in.
   /var/tmp jail probe no longer also receives a contradictory
   "shared /tmp" warning.
 - **Pack roots aligned to the v7.2 layout** — user packs load from
-  WORKSPACE/modules (legacy ~/.suijin/modules stays a read fallback);
+  WORKSPACE/modules (legacy ~/.ziso/modules stays a read fallback);
   write_tool lands in the first non-vendored root the loader actually
   scans.
 - **Mesh engagement-scoping** — the session mesh is scoped per
@@ -432,7 +432,7 @@ a sealed box to run it all in.
   removed (verified orphans); kernel/native.py and _engage_worker.py
   kept (architecture contracts).
 
-- **v7.2 clean workspace layout** — `~/.suijin` now holds exactly
+- **v7.2 clean workspace layout** — `~/.ziso` now holds exactly
   `config/` (profiles, skills, packs, prompt content, operator
   settings) and `engagements/` (one folder per run, everything it owns)
   plus system `logs/` and `caches/`. The old catch-all `workspace/`
@@ -547,7 +547,7 @@ Cybench HTB Cyber Apocalypse 2024 (web) and 83.9% NYU CTF.
   the FULL-AUTO handler), sys.excepthook, and atexit all funnel into
   one once-flagged save; the provider-restart rebind is followed
   automatically (late-bound state getter)
-- `suijin load` picker: the ten newest bundles (date, size, cost,
+- `ziso load` picker: the ten newest bundles (date, size, cost,
   objective) with number/name/path selection; bare names resolve from
   the exports inbox; non-TTY takes the newest automatically
 - README benchmark section with bar charts; docs updated
@@ -556,7 +556,7 @@ Cybench HTB Cyber Apocalypse 2024 (web) and 83.9% NYU CTF.
 - `***stripped***` config placeholders no longer survive the resume
   merge — a stale marker could override a good default for any key the
   operator's config.json does not pin
-- `suijin load` with a missing/garbage reference now fails with the
+- `ziso load` with a missing/garbage reference now fails with the
   exact reason instead of an opaque path error
 
 ### Changed
@@ -584,7 +584,7 @@ lists.
 - The librarian: pattern-first engagement memory, every-turn relevant
   recall, memory_recall tool, ledger on .sje
 - Context-window resolution (models.dev fetch, 1M fallback), ctx% gauge
-- 30 providers (13 Chinese, 17 Western, endpoint-only) + `suijin custom`
+- 30 providers (13 Chinese, 17 Western, endpoint-only) + `ziso custom`
 - Textual Settings TUI; /findings, /h1, /out; run-loop fuzz harness
 - Oracle verified-hypothesis KG writes; schema findings on CONFIRMED
 
@@ -664,7 +664,7 @@ truth that powers the correlation.
   works)
 
 ### No-orphan-code, enforced
-`suijin capability` audit verb + CI gate: routes ↔ catalog parity +
+`ziso capability` audit verb + CI gate: routes ↔ catalog parity +
 pack integrity. Orphans are build failures, not archaeology. The dead
 testssl/wafw00f packs are fixed; 301 routes at full parity.
 
@@ -787,7 +787,7 @@ reproduced in a real PTY before they're fixed.
   to outputs/engagements/<slug>/; ended runs archive automatically;
   recovery refuses garbage objectives; scratchpad [operator] tags are
   [guidance-memory].
-- **.sje bundles**: hash-sealed engagement snapshots; `suijin load`
+- **.sje bundles**: hash-sealed engagement snapshots; `ziso load`
   resumes with full memory.
 - **Interactive review rig** (scripts/tui_drive.py): real PTY, raw
   keystrokes, real frames; four field bugs caught live.
@@ -806,7 +806,7 @@ reproduced in a real PTY before they're fixed.
 
 ## v5.6.1 — Installability Fix
 
-`pip install suijin` works on a clean machine; the container boots,
+`pip install ziso` works on a clean machine; the container boots,
 takes verbs, and passes its own healthcheck; uninstallable metadata is
 now a build failure instead of a user's error report.
 
@@ -817,9 +817,9 @@ now a build failure instead of a user's error report.
   the container so the Module Manager TUI opens there. Dev machines
   never saw it: pip does not re-check installed packages against new
   bounds.
-- **Container crash fixed**: the entrypoint imported `suijin` before
+- **Container crash fixed**: the entrypoint imported `ziso` before
   putting its parent on `sys.path` — `ModuleNotFoundError` under
-  `docker run` (WORKDIR is `/app/suijin`, the package root `/app` was
+  `docker run` (WORKDIR is `/app/ziso`, the package root `/app` was
   never on the path). Bootstrap now runs before all imports; known CLI
   verbs (`version`, `doctor`, ...) dispatch headless from the
   entrypoint while pytest-style argv never dispatches (`is_known_verb`
@@ -850,7 +850,7 @@ A new CTF lab gives the agent a proving ground; first registry publishing.
 - **Publishing**: publish.yml — GHCR multi-arch image (GITHUB_TOKEN,
   zero new credentials) + PyPI wheel (PYPI_API_TOKEN secret) on v*
   tags, PR-side build-only proof jobs, GitHub Release with the
-  release-notes body. compose pulls ghcr.io/0xwi11iam/suijin:latest;
+  release-notes body. compose pulls ghcr.io/manyinyire/ma1:latest;
   Dockerfile version label from build arg; README quickstarts for both
   registries.
 
@@ -905,9 +905,9 @@ attribution, a safety scan and a review wizard before any code runs.
 
 - **`.sjm` / `.sja` / `.sjp` packages** — module packs, addons and
   tier-gated kernel plugins, one container spec (sjpkg.json +
-  SHA256SUMS + payload; format v1; zero new dependencies). `suijin pack
+  SHA256SUMS + payload; format v1; zero new dependencies). `ziso pack
   build` auto-extracts the tool table from code and auto-fills invalid
-  manifests; `suijin install` runs the wizard (attribution, dev note,
+  manifests; `ziso install` runs the wizard (attribution, dev note,
   scan verdict, tools table, external binaries) — Enter installs.
 - **Built-in AST-only safety scanner** (platform/lib/safety) — never
   executes payload code (no-side-effects test); critical: hidden
@@ -968,10 +968,10 @@ seconds.
   authorization record.
 
 ### Operator authorization workflow
-- **`suijin authorize <domain>`**: attestation ledger — program, auth id,
+- **`ziso authorize <domain>`**: attestation ledger — program, auth id,
   90-day expiry, subdomain coverage; renders in EVERY engagement order so
   the agent never re-litigates it.
-- **`suijin bb-scope <program-url>`** (advisory): pulls real program
+- **`ziso bb-scope <program-url>`** (advisory): pulls real program
   scope via bugscope (5 platforms, operator token per-call, never
   stored); in-scope guides targeting, out-of-scope steers away; the
   agent `scope_search`es the cache live.
@@ -1019,11 +1019,11 @@ seconds.
   never fires on analytics SPAs).
 
 ### Durability
-- **Reinstall-durable workspace**: state lives at `~/.suijin/workspace`
+- **Reinstall-durable workspace**: state lives at `~/.ziso/workspace`
   (outside any repo copy) — sessions, memory, the authorization ledger,
   bugscope pulls and reports survive re-clones and reinstalls.
   `install.sh` migrates legacy + Medusa-era content into it and symlinks
-  the repo-local path; `SUIJIN_WORKSPACE` overrides.
+  the repo-local path; `ZISO_WORKSPACE` overrides.
 - Interactive installer asks install-type FIRST (normal vs dev; dev is
   the default inside a checkout, live symlink, `--dev[=PATH]` for
   non-TTY).
@@ -1070,13 +1070,13 @@ hit (the field-target/prior-target notes) and what offline measurement proved.
 
 ### Fireteams
 - Subagent LLM timeout 30s -> 60s (configurable: env
-  `SUIJIN_SUBAGENT_LLM_TIMEOUT` / config `subagent_llm_timeout_s`),
+  `ZISO_SUBAGENT_LLM_TIMEOUT` / config `subagent_llm_timeout_s`),
   one patient retry before a timeout counts — the 15s-timeout
   double-kill observed in field notes. Deploy confirmations and
   FIRETEAM results now render in the console.
 
 ### Graded lab benchmark (wave 5)
-- **`suijin bench`**: boots each lab (log4shell/wordpress/oauth), runs
+- **`ziso bench`**: boots each lab (log4shell/wordpress/oauth), runs
   the agent through real dispatch, scores flag capture / tool calls /
   iterations / cost; history persists for release-over-release
   trends. Mock mode is offline-deterministic; scripts never embed
@@ -1107,7 +1107,7 @@ hit (the field-target/prior-target notes) and what offline measurement proved.
 The gateway + Tauri client: the agent gets a GUI without the GUI
 containing any agent code.
 
-- **Gateway module** (`suijin gateway`): typed FastAPI surface over
+- **Gateway module** (`ziso gateway`): typed FastAPI surface over
   the kernel ctx — status/tools/usage/findings/spar reads, HITL
   approvals + ask-operator writes (the ONLY writes), detached
   engagement launch, and a WebSocket live stream (audit-trail tail,
@@ -1139,7 +1139,7 @@ since v5.0.0 is hardening + capability, zero churn.
   realistic browser identity (UA-hopping is itself a tell), burst-
   limited pacing (manual probes pay 0s), tool-level rate caps for
   loud tools; 33 packs swept clean of scanner UAs. Env kill switch:
-  SUIJIN_STEALTH=off.
+  ZISO_STEALTH=off.
 - **Agent competence rebuild** — coding-agent-simple decision loop
   (4-field JSON, tolerant nested parser, harness-computed
   productivity); fireteam sub-agents rebuilt (12 steps, per-agent
@@ -1152,10 +1152,10 @@ since v5.0.0 is hardening + capability, zero churn.
   booted and pre-boot modes; 10k prompt budget gate.
 - **REAL battle** — the actual agent graph attacks the live vulnerable
   lab; recall scored against ground truth derived from the agent's own
-  requests; verdict persisted. `suijin battle --real|--mock`.
+  requests; verdict persisted. `ziso battle --real|--mock`.
 - **Genuine token counter** — APIs omitting usage counted ZERO before;
   now client-estimated (word/CJK-aware) and attributed;
-  `suijin tokens` shows the honest tally per provider.
+  `ziso tokens` shows the honest tally per provider.
 - **bugscope** — 5-platform bug-bounty scope scraper (bbscope method,
   SSL-verified, adapters cross-checked against the reference source).
 - **Neo4j-ready KG** — same API, one config switch, fail-safe to
@@ -1175,7 +1175,7 @@ The 50-feature roadmap is finished. Major version earned by the
 ecosystem:
 
 - **Marketplace (F41-F43)**: decentralized pack indexes — any URL
-  serves one; `suijin market search|install|update|list`. Installs
+  serves one; `ziso market search|install|update|list`. Installs
   are hash-pinned (mismatch = refuse), updates roll back on failure.
 - **MCP mirror expansion (F46)**: typed input schemas from pack
   manifests for every tool (no more generic args blobs).
@@ -1245,23 +1245,23 @@ ecosystem:
   with completion_reason=budget_exhausted; warn path steers the agent
   to wrap up; unpriced tallies never brick a run.
 - **Efficiency leaderboard + forecast**: findings-per-dollar per
-  engagement + per-action cost projections in `suijin status`.
+  engagement + per-action cost projections in `ziso status`.
 - **Failover telemetry**: provider chain outcomes (primary-ok /
-  failovers / all-down / last event) in `suijin doctor`.
+  failovers / all-down / last event) in `ziso doctor`.
 - **Prompt budget profiler**: per-iteration token breakdown (system vs
-  history) trended in sessions; `suijin profile` renders the latest.
+  history) trended in sessions; `ziso profile` renders the latest.
 - **Tool recipes**: named multi-tool macros (built-ins: recon_web,
   subdomain_sweep, email_recon) with {target}/{prev} chaining; agent
-  tools recipe_run/list/define + `suijin recipes`.
-- **Auto-recipe miner**: `suijin recipes mine` n-gram-mines repeated
+  tools recipe_run/list/define + `ziso recipes`.
+- **Auto-recipe miner**: `ziso recipes mine` n-gram-mines repeated
   successful sequences from engagement history into adoptable macros.
-- **Objective decomposer**: `suijin plan` — LLM subtask graph with
+- **Objective decomposer**: `ziso plan` — LLM subtask graph with
   heuristic fallback (recon->enumerate->test->verify->report spine).
-- **Plugin test harness**: `suijin module test <name>` — files, schema,
+- **Plugin test harness**: `ziso module test <name>` — files, schema,
   boot, registration, catalog, callable smokes; caught its first real
   gap (encodesk docstrings) within minutes of existing.
 - **Wordlist hub**: curated SecLists subsets fetched sha256-verified
-  (`suijin wordlist list|fetch` + agent tools); mismatches rejected,
+  (`ziso wordlist list|fetch` + agent tools); mismatches rejected,
   never fed to brute tools unverified.
 - Round-3 harness tools (v4.3.x): +30 tools incl. agent-defined
   custom commands (cmdsmith) and inline python (pyrun) — 256 total.
@@ -1322,7 +1322,7 @@ secrets can never leak into the audit log. The kernel choke point
 loop and CLI verbs log their own streams.
 
 ### Outputs consolidation
-ALL engagement artifacts nest under `suijin_agent/outputs/` (reports,
+ALL engagement artifacts nest under `ziso_agent/outputs/` (reports,
 dossiers, exports, sessions, audit_trails,
 compliance_reports, wordlists, payloads, sandbox). One-time idempotent
 migration moves existing dirs; state/config stays at the workspace
@@ -1330,28 +1330,28 @@ root. In Docker the workspace is a named volume — a rebuilt container
 picks up exactly where the last one left off.
 
 ### Skills — drop-in markdown (new module)
-`suijin/skills/*.md` boots into the agent's system prompt (8KB/file,
+`ziso/skills/*.md` boots into the agent's system prompt (8KB/file,
 64KB budget, `<!-- skip` dormancy). No manifest, no code. Boot-gated:
 drop a file, build the prompt, assert it's there.
 
 ### Addons — zero-boilerplate tools (new module)
-`suijin/addons/<name>/main.py`: every public callable becomes an agent
+`ziso/addons/<name>/main.py`: every public callable becomes an agent
 tool at boot (docstring -> description, signature -> parameters,
 manifest synthesized in memory). Reachable through dispatch AND the
-kernel; catalog parity enforced. `suijin module adopt <name>` graduates
+kernel; catalog parity enforced. `ziso module adopt <name>` graduates
 an addon into a full pack.
 
 ### Web UI removed
 The local web dashboard (React source + node_modules + dist + Flask
-server + `suijin ui`) is gone per operator decision. `_enrich_traffic`
-(traffic scoring used by `suijin watch`) was preserved in the CLI. Flask
+server + `ziso ui`) is gone per operator decision. `_enrich_traffic`
+(traffic scoring used by `ziso watch`) was preserved in the CLI. Flask
 remains a dependency for the lab targets.
 
 ### Docker & installer overhaul
 - Dockerfile: OCI labels, pip extras baked (impacket/dnsrecon/wafw00f/
-  dirsearch/medusa), snmp + redis-tools, HEALTHCHECK (suijin doctor),
+  dirsearch/medusa), snmp + redis-tools, HEALTHCHECK (ziso doctor),
   declared workspace VOLUME
-- docker-compose: named volume `suijin_workspace` (state survives
+- docker-compose: named volume `ziso_workspace` (state survives
   recreation), init:true, healthcheck, ZAI key, read-only config mount
 - install.sh tiers: core (default) / `--tools` / `--full` via brew or
   apt, step-counter progress, post-install doctor; e2e-tested
@@ -1369,7 +1369,7 @@ to the model (catalog parity is now a CI-enforced contract), Docker /
 install / wheel verified against the final tree.
 
 ### The agent's ceiling, raised
-- **+50 new tools across 35 new module packs** (suijin/modules/*):
+- **+50 new tools across 35 new module packs** (ziso/modules/*):
   24 pure-Python packs that work on ANY install (encoding/hash-id +
   offline cracking, JWT audit, IP/CIDR math, port/KB, artifact
   extraction, header/cookie/CORS/vhost/timing probes, TLS cert via
@@ -1401,37 +1401,37 @@ install / wheel verified against the final tree.
 ## v4.0.0 — The Modularisation (everything is a module)
 
 The strangler-fig refactor completed: ALL code now lives in
-`suijin/modules/` under 10 first-party homes + 49 vendored tool packs,
+`ziso/modules/` under 10 first-party homes + 49 vendored tool packs,
 composed only through the kernel. **Breaking (deliberate):** the old
-import paths are gone with no shims — `suijin.tools.*`, `suijin.core.*`,
-`suijin.helpers`, `suijin.security`, `suijin.infra`, `suijin.nodes`,
-`suijin.prompts`, `suijin.skills`, `suijin.intel`, `suijin.kb`, and the
+import paths are gone with no shims — `ziso.tools.*`, `ziso.core.*`,
+`ziso.helpers`, `ziso.security`, `ziso.infra`, `ziso.nodes`,
+`ziso.prompts`, `ziso.skills`, `ziso.intel`, `ziso.kb`, and the
 repo-level `Modules/` tree. Runtime data (KB, KEV caches) moved to the
-workspace (`suijin_agent/caches/`) — in Docker the KB now survives
+workspace (`ziso_agent/caches/`) — in Docker the KB now survives
 container recreation. CLI verbs, entrypoints, Docker and install flows
 are unchanged. Kernel hardening: LayeredConfig deep-copy fix (layered
 config could be mutated through a shared nested dict), fault-injection
 + property suite.
 
-## [4.0.0] — 2026-08-19 — SUIJIN OS
+## [4.0.0] — 2026-08-19 — ZISO OS
 
-The architecture release. Suijin is now a modular operating system for
+The architecture release. Ziso is now a modular operating system for
 security automation — same product, same commands, same look; the
 internals compose like an OS:
 
-- **Kernel** (`suijin/kernel/`, 12 stdlib-only subsystems): contracts,
+- **Kernel** (`ziso/kernel/`, 12 stdlib-only subsystems): contracts,
   context (the syscall table), events (fault-isolated, depth-bounded
   pub/sub), registry, controller (`boot()` scene analysis, quiet-boot),
   jobs, vfs, security, config (deep-merge layers), health, journal
   (atomic drain, counted drops), errors. Purity enforced two ways.
-- **Compiled core** (`native/suijin-core`, PyO3 abi3): resolve_dag +
+- **Compiled core** (`native/ziso-core`, PyO3 abi3): resolve_dag +
   check_paths — the only two pure data-in/data-out functions crossing
   the boundary. Pure-Python oracles ship as permanent fallback and CI
   asserts canonical equality (fixtures + 600-case fuzz).
 - **Three tiers**: core (platform, tools, agent — nested graph/nodes/
   memory, console; boot-required), recommended (providers, redteam,
   knowledge, ops + all 49 packs — bundled, disableable),
-  installed (community, `~/.suijin/modules/`). 61-module full boot.
+  installed (community, `~/.ziso/modules/`). 61-module full boot.
 - **Module Manager**: Textual TUI + CLI verbs (list/info/enable/
   disable/install/uninstall) over one management API; install refuses
   core imposters, reports python deps with exact pip commands,
@@ -1460,7 +1460,7 @@ fixed, and pinned by regression tests (test_audit_regressions.py):
    passed forever while hiding TWO real violations. Now path-guarded
    (fails if fewer than 6 files found) and violation-proving.
 2. **Kernel->modules inversion**: controller imported
-   suijin.modules.manager. Dependency-inverted — boot() accepts an
+   ziso.modules.manager. Dependency-inverted — boot() accepts an
    enabled_check callable; the modules-world injects, the kernel never
    reaches out.
 3. **Journal.flush lost entries racing the write**: snapshot-then-clear
@@ -1488,36 +1488,36 @@ excludes every booted pack's declared tools regardless of boot order.
 
 ## [3.12.0] — 2026-08-18 — MODULE MANAGER (PHASE 4)
 
-- **Management API** (`suijin/modules/manager.py`): install/uninstall/
+- **Management API** (`ziso/modules/manager.py`): install/uninstall/
   enable/disable/list/info — the single source of truth behind both the
   CLI and the TUI. Installs validate manifests, refuse core-tier
   imposters into user space, protect bundled modules from uninstall,
   and report python deps with the exact pip command (`--with-deps`
   opts in; nothing executes implicitly).
-- **Textual Module Manager** (`suijin module`, bare): tier-grouped
+- **Textual Module Manager** (`ziso module`, bare): tier-grouped
   table + detail pane (deps /, permissions, source), keys for
   toggle/install/uninstall/info/deps/perms/boot-report. Driven
   headlessly in tests via Textual's run_test pilot.
-- **CLI verbs**: `suijin module list | info <id> | enable <id> |
+- **CLI verbs**: `ziso module list | info <id> | enable <id> |
   disable <id> | install <path> [--with-deps] | uninstall <id>` (plus
   the existing SDK init/validate under the same command).
 - **Boot honors enable/disable**: disabled recommended modules are
   dropped before materialization — tools, services, AND menu entries
   never exist that boot (verified end-to-end: disabling redteam
   leaves exactly [ops] in the menu). Disabling CORE aborts
-  with a readable reason. State is ~/.suijin/modules.json.
+  with a readable reason. State is ~/.ziso/modules.json.
 
 ## [3.11.0] — 2026-08-18 — PACKS ASCEND (PHASE 3 COMPLETE)
 
 All 49 Modules/ packs are kernel plugins:
 
-- **pack_converter** (`suijin/modules/pack_converter.py`): generates
+- **pack_converter** (`ziso/modules/pack_converter.py`): generates
   plugin.json + entry shims from every legacy manifest — flat layout
   (dest/<id>/, category kept as metadata), ids from directory names,
   permissions derived from declared binaries, collision detection.
 - **Pack bridge** (`_packbridge.py`): the ONE seam to the legacy pack
-  loader (file-located — suijin/modules is now a package, so
-  `suijin.modules.loader` can no longer be imported; the seam is
+  loader (file-located — ziso/modules is now a package, so
+  `ziso.modules.loader` can no longer be imported; the seam is
   isolated and dies in Phase 5).
 - **Ownership decided by the BOOT, not ambient discovery**: the legacy
   loader mixes core builtins into its registry (core_utils re-declares
@@ -1555,18 +1555,18 @@ All 49 Modules/ packs are kernel plugins:
 All four core modules ride the kernel; `controller.boot()` composes the
 whole system from manifests alone:
 
-- **tools** (`suijin/modules/tools/`): bridges every dispatch route —
+- **tools** (`ziso/modules/tools/`): bridges every dispatch route —
   124 core + pack tools — onto the Context during boot. ctx.call_tool is
   now the kernel surface; route_tool remains the legacy surface,
   byte-identical behavior.
-- **agent** (`suijin/modules/agent/`): the FIRST NESTED module —
+- **agent** (`ziso/modules/agent/`): the FIRST NESTED module —
   graph/nodes/memory sub-manifests resolve as first-class dotted-id DAG
   units (agent.graph boots before agent, which requires all three).
   Registry gained one-level recursion with dotted-id position
   validation (a nested manifest declaring a non-dotted id quarantines
   with a clear reason). Registers the agent-graph factory, nodes
   registry, and state schema as Context services.
-- **console** (`suijin/modules/console/`): feature-blind by contract —
+- **console** (`ziso/modules/console/`): feature-blind by contract —
   the ConsoleHooks registry (register_menu/register_verb/
   unregister_owner) is the extension point every surface renders from.
   Disable-means-disappear proven by test: unregister_owner removes the
@@ -1578,7 +1578,7 @@ whole system from manifests alone:
 
 ## [3.8.0] — 2026-08-18 — FIRST MODULE STANDING (PHASE 2 BEGINS)
 
-- **platform module** (`suijin/modules/platform/`): the first core-tier
+- **platform module** (`ziso/modules/platform/`): the first core-tier
   module boots through the kernel — plugin.json manifest (tier: core,
   entry string), registers config/workspace/llm/traffic_scorer services
   on the Context (the Phase 0 services seam graduates into module
@@ -1590,7 +1590,7 @@ whole system from manifests alone:
   exactly why tests come first.
 - Context is now the source of truth for the workspace path: the module
   honors ctx.workspace (was returning the global — test caught it).
-- Boot sequence proven end-to-end: scan suijin/modules -> resolve ->
+- Boot sequence proven end-to-end: scan ziso/modules -> resolve ->
   materialize from entry string -> register -> start -> services
   materialize -> shutdown. No injected objects anywhere.
 
@@ -1598,7 +1598,7 @@ whole system from manifests alone:
 
 The compiled core exists and the kernel uses it:
 
-- **native/suijin-core crate** (PyO3, abi3-py310, serde): `resolve_dag`
+- **native/ziso-core crate** (PyO3, abi3-py310, serde): `resolve_dag`
   and `check_paths` — exactly two functions cross the boundary, both
   JSON-in/JSON-out, zero Python object graph. 5 Rust unit tests; builds
   warning-free; deterministic BTreeMap serialization.
@@ -1615,7 +1615,7 @@ The compiled core exists and the kernel uses it:
   core-abort, topo order) to the compiled core via the shim; collision
   policy and quarantine remain object-level. The dead Python DFS is
   deleted. Pure fallback keeps every environment working — `pipx install
-  suijin` still never needs a Rust toolchain.
+  ziso` still never needs a Rust toolchain.
 - maturin wheel build + CI matrix deferred to stable network (crate +
   dev-build path proven locally).
 
@@ -1647,7 +1647,7 @@ All 12 kernel subsystems live; controller boots with a full POST:
 
 ## [3.5.0] — 2026-08-18 — KERNEL DAWN (PHASE 1 CORE)
 
-`suijin/kernel/` exists — stdlib-only, purity-linted, 45 kernel tests:
+`ziso/kernel/` exists — stdlib-only, purity-linted, 45 kernel tests:
 
 - **contracts**: Module/Tool protocols (structural), Tier IntEnum
   (CORE/RECOMMENDED/INSTALLED) — the kernel understands categories of
@@ -1670,11 +1670,11 @@ All 12 kernel subsystems live; controller boots with a full POST:
   silent when healthy, report exactly when degraded. ctx.shutdown()
   stops in reverse order, best-effort.
 - **Kernel purity linter** (test_kernel_purity): kernel files may import
-  only stdlib + suijin.kernel.*, verified by AST AND clean-interpreter
+  only stdlib + ziso.kernel.*, verified by AST AND clean-interpreter
   import — the architectural keystone, enforced from day one.
 ## [3.4.0] — 2026-08-18 — PHASE 0 COMPLETE
 
-Suijin OS groundwork finished — the tree is de-coupled and kernel-ready.
+Ziso OS groundwork finished — the tree is de-coupled and kernel-ready.
 Behavior identical throughout; 865 tests green.
 
 - **One job registry** (`tools/job_registry.py`): two registries existed —
@@ -1699,10 +1699,10 @@ Behavior identical throughout; 865 tests green.
 
 ## [3.3.0] — 2026-08-18 — OS GROUNDWORK (PHASE 0)
 
-First structural commit of the Suijin OS refactor — behavior identical,
+First structural commit of the Ziso OS refactor — behavior identical,
 851 tests green, three confirmed hazards dead:
 
-- **God-import split**: `suijin/tools/__init__.py` made ANY tools import
+- **God-import split**: `ziso/tools/__init__.py` made ANY tools import
   (even stdlib-only `workspace`) execute the full dispatch tree, LLM
   providers, huggingface_hub, module discovery, and a workspace
   migration. Now a PEP 562 lazy facade with submodule fallback; enforced
@@ -1719,13 +1719,13 @@ First structural commit of the Suijin OS refactor — behavior identical,
   its canonical name so dynamic load == normal import;
   `fugu.py`'s load of a nonexistent "tools" module (a real crash) fixed
   with a direct package import.
-- README: full Suijin OS architecture roadmap documented (kernel, Rust
+- README: full Ziso OS architecture roadmap documented (kernel, Rust
   core, tiers, Module Manager, phase table).
 
 ## [3.2.0] — 2026-08-18 — STABLE
 
 ### Added
-- **Burp-style scope TUI** (`suijin scope`, curses): include/exclude lists
+- **Burp-style scope TUI** (`ziso scope`, curses): include/exclude lists
   (IPs, CIDRs, hostnames), subdomain matching toggle (`*.entry` semantics),
   allow-unresolvable-hosts toggle, enforcement on/off — no policy file =
   nothing enforced. `e` toggles enforcement, `a`/`x` add include/exclude
@@ -1756,7 +1756,7 @@ approve->deny->clear roundtrip · packaging guard suite.
 ## [3.1.0] — 2026-08-18 — RUN BOX
 
 ### Added
-- **Live run-command box** (`suijin/tools/run_commands.py`, wired into the
+- **Live run-command box** (`ziso/tools/run_commands.py`, wired into the
   red-team loop): an opencode-style always-on command line while the agent
   streams. Any line starting with `/` dispatches instantly without
   interrupting the run: `/state` (live agent state), `/note <text>`,
@@ -1782,7 +1782,7 @@ approve->deny->clear roundtrip · packaging guard suite.
   binary allowlist never queued an approval request — the operator
   couldn't see or approve blocked commands. They now queue with the
   offending binary recorded in the args (`blocked_binary`), and the block
-  message points at `suijin approvals`. Approving the request lets the
+  message points at `ziso approvals`. Approving the request lets the
   tool through for the session; denying produces an explicit DENIED
   message on retry.
 - RunBox guidance queue printed a pending count by draining the queue it
@@ -1794,9 +1794,9 @@ approve->deny->clear roundtrip · packaging guard suite.
 
 ### Added — packaging
 - **Installable Python package**: `[project]` table with pinned deps, a
-  `suijin` console script (`suijin.cli:main`), and package-data for every
+  `ziso` console script (`ziso.cli:main`), and package-data for every
   runtime asset (version/config/prompts/skills/tutorials/ui dist). `pipx
-  install suijin` / `uv tool install suijin` now work; the wheel is
+  install ziso` / `uv tool install ziso` now work; the wheel is
   verified complete by tests (no tests shipped, entry point live).
   Packaging guards lock pyproject<->version.json (the 2.3.0-beta drift
   class), verify every package-data glob matches real files (caught a
@@ -1804,12 +1804,12 @@ approve->deny->clear roundtrip · packaging guard suite.
   declared.
 
 ### Added — safety & resilience (from the core feature spec)
-- **HITL approvals console** (`suijin approvals list/approve/deny/clear`):
+- **HITL approvals console** (`ziso approvals list/approve/deny/clear`):
   blocked HITL tool calls are recorded as pending requests; approving
   allows that tool for the session (honored inside modes.py), denying
   hard-blocks it with an explicit message; latest decision wins; the
   request log survives `clear`. File-based, no daemons, no TTL races.
-- **Panic button** (`suijin panic`): kills Suijin-owned processes
+- **Panic button** (`ziso panic`): kills Ziso-owned processes
   (TUI/web/labs/scanners via narrow pkill patterns) and clears
   live state in /tmp. Best-effort by design — a panic command must never
   itself fail. `--dry-run` previews.
@@ -1838,7 +1838,7 @@ approve->deny->clear roundtrip · packaging guard suite.
 
 ### Added — tests & coverage
 - 49 new tests (safety/resilience, coverage push on subagent_manager,
-  codebase scanners, session_control; packaging guards; Medusa->Suijin
+  codebase scanners, session_control; packaging guards; Medusa->Ziso
   migration E2E incl. a full install.sh run against a fake $HOME with a
   legacy ~/.medusa — marked `slow`, CI runs it).
 - Coverage 54% -> **60%**; gate raised 48 -> 56.
@@ -1848,33 +1848,33 @@ approve->deny->clear roundtrip · packaging guard suite.
   handles size), rollback manager, team sync, post-exploit cleanup
   orchestrator — each would add state machines with no current consumer.
 
-## [2.12.0] — 2026-08-18 — SUIJIN (FULL PRODUCT RENAME)
+## [2.12.0] — 2026-08-18 — ZISO (FULL PRODUCT RENAME)
 
-### Changed — Medusa is now Suijin, everywhere
-- **Package**: `medusa/` -> `suijin/` (git-tracked rename; history kept).
+### Changed — Medusa is now Ziso, everywhere
+- **Package**: `medusa/` -> `ziso/` (git-tracked rename; history kept).
   Every `from medusa…`/`import medusa` across code, tests, CI, Docker, and
-  docs now targets `suijin`.
-- **CLI**: the `medusa` command is now `suijin` (`suijin doctor`,
-  `suijin pull kb`, `suijin ui`, …). argparse prog, help text, and every
+  docs now targets `ziso`.
+- **CLI**: the `medusa` command is now `ziso` (`ziso doctor`,
+  `ziso pull kb`, `ziso ui`, …). argparse prog, help text, and every
   doc example updated.
-- **Workspace**: `medusa_agent/` -> `suijin_agent/` with automatic data
+- **Workspace**: `medusa_agent/` -> `ziso_agent/` with automatic data
   migration — `ensure_workspace_layout()` renames (or merges, when both
   exist) a legacy `medusa_agent/` root, merges legacy inner real dirs,
   and removes stale legacy symlinks. Existing engagements, reports, and
   audit trails carry over untouched.
-- **Installer**: installs to `~/.suijin` with a `suijin` launcher;
+- **Installer**: installs to `~/.ziso` with a `ziso` launcher;
   migrates a legacy `~/.medusa` on first install; `MEDUSA_*` env
   overrides still honored. `MEDUSA_TMP_DIR` still respected as a
-  fallback to `SUIJIN_TMP_DIR`.
+  fallback to `ZISO_TMP_DIR`.
 - **WebUI**: title, branding, snapshot version source, and the committed
-  bundle path (`suijin/ui/dist`) — rebuilt and committed; the CI
+  bundle path (`ziso/ui/dist`) — rebuilt and committed; the CI
   freshness gate checks the new path.
-- **MCP sidecar**: server name `suijin`; version sourced from
+- **MCP sidecar**: server name `ziso`; version sourced from
   version.json.
 - Docs: README (rename note at top), CONTRIBUTING, SECURITY, ADRs,
   tutorials, module skills — all references updated.
 - GitHub repo rename handled by the maintainer; install URLs point at
-  `0xwi11iam/Suijin`.
+  `manyinyire/Ma1`.
 
 ### Tests
 - New legacy-workspace migration tests (rename root, merge when both
@@ -1892,7 +1892,7 @@ tutorials .md files are read by path).
   evidence_chain, failure_learner (never dispatched — failure_db.json had
   no writer), goal_decomposer, har_replay, hotreload_skills,
   timeline_viz.
-- **Duplicates**: core/paths.py (SUIJIN_TMP_DIR logic lives in
+- **Duplicates**: core/paths.py (ZISO_TMP_DIR logic lives in
   constants.py), logging_config.py, tutorials/__init__.py (markdown
   tutorials stay, read by path).
 - **`mode_hotreload_skills` config flag** — its only implementing module
@@ -1901,7 +1901,7 @@ tutorials .md files are read by path).
 ### Added
 - **`test_import_graph.py`** — regression guard: parses every live
   file's imports (including relative-import level semantics) and fails
-  on any dangling `suijin.*` reference; entry points asserted
+  on any dangling `ziso.*` reference; entry points asserted
   importable; pruned packages asserted gone. Caught and fixed its own
   resolver bug during development (level handling for package inits).
 
@@ -1952,7 +1952,7 @@ smoke-verified post-sweep.
   traffic enricher as a per-entry function — it crashed on the first
   live line at runtime. Fixed with a per-entry adapter.
 - **Frontend CI gate**: new `webui` job — node 20, `npm ci && npm run
-  build`, then a git-diff freshness check on `suijin/ui/dist`: a stale
+  build`, then a git-diff freshness check on `ziso/ui/dist`: a stale
   committed bundle fails the build (permanently closes the v2.9.2-class
   regression). Build verified byte-deterministic locally.
 - **Coverage floor** 40 -> 48 (measured 52%, 4-point buffer).
@@ -1966,7 +1966,7 @@ smoke-verified post-sweep.
   tests; dist rebuilt and committed.
 
 ### Added — compliance mapping
-- **`suijin compliance [engagement]`** (`tools/compliance.py`): findings
+- **`ziso compliance [engagement]`** (`tools/compliance.py`): findings
   mapped to CWE / OWASP Top-10 2021 / MITRE ATT&CK via a pure keyword
   lookup (snake_case finding types normalized; specific rows before
   generic; unmapped fall back to CWE-693). Per-finding table + per-
@@ -1982,59 +1982,59 @@ smoke-verified post-sweep.
 ## [2.10.0] — 2026-08-18 — FULL ARSENAL (20 FEATURES)
 
 ### Added — knowledge & intel
-- **KB v2**: `suijin kb read <path>` dumps full untruncated documents from
+- **KB v2**: `ziso kb read <path>` dumps full untruncated documents from
   the cached tarballs (the FTS copy is 256k-capped); substring paths and
-  cross-source ambiguity handling; agent tool `kb_read`. `suijin kb diff`
+  cross-source ambiguity handling; agent tool `kb_read`. `ziso kb diff`
   reports per-source index-vs-cache staleness (newer tarball -> rebuild,
   unindexed cache -> pull). `suggest_exploit` fuzzy-matches GTFOBins bins
   (difflib, cutoff 0.75 — `finnd` -> `find`).
-- **CISA KEV mirror** (`suijin pull cve`, no API key): 24h-cached catalog
-  in `suijin/cve_cache/`; `search_cve` falls back to it offline with
+- **CISA KEV mirror** (`ziso pull cve`, no API key): 24h-cached catalog
+  in `ziso/cve_cache/`; `search_cve` falls back to it offline with
   `[KEV offline]` attribution when NVD is unreachable.
 - **Recon auto-suggest**: `recon_chain` appends offline exploit leads
   (GTFOBins/HackTricks/PayloadsAllTheThings) for fingerprinted services.
 
 ### Added — operator commands
-- **Credential vault** (`suijin creds init|list|add|get|export`):
+- **Credential vault** (`ziso creds init|list|add|get|export`):
   PBKDF2-HMAC-SHA256 keystream encryption + HMAC tag at rest (stdlib
   only), file perms 0600, imports AND SHREDS legacy credentials.json,
   redacted exports by default.
-- **Target dossiers** (`suijin dossier <target>` + `target_dossier` agent
+- **Target dossiers** (`ziso dossier <target>` + `target_dossier` agent
   tool): merges red-KG constraints, failure_db, audit mentions, and report
   mentions into one per-target profile.
-- **`suijin timeline`**: unified chronological view across audits,
+- **`ziso timeline`**: unified chronological view across audits,
   sessions, and reports.
-- **`suijin watch`**: live tail of the traffic log with per-line scoring
+- **`ziso watch`**: live tail of the traffic log with per-line scoring
   (same tier semantics as the TUI).
-- **`suijin clean`**: workspace cleaner — dry-run by default, `--apply`
+- **`ziso clean`**: workspace cleaner — dry-run by default, `--apply`
   archives stale outputs/sandbox to a zip then deletes.
-- **`suijin providers`**: live provider probe (tiny request, latency +
+- **`ziso providers`**: live provider probe (tiny request, latency +
   error report); `--all` probes every keyed provider.
-- **`suijin notify`**: operator notifications (macOS / arbitrary command
+- **`ziso notify`**: operator notifications (macOS / arbitrary command
   / file channels) — battle mode fires on flag captures and network
   blocks.
-- **`suijin labs run`**: boots and probes every lab (reachability, landing
+- **`ziso labs run`**: boots and probes every lab (reachability, landing
   flags, route hints, latency) -> capability-matrix baseline.
 
 ### Added — governance (opt-in)
-- **Policy engine** (`suijin/policy.json` + `suijin policy check|show`):
+- **Policy engine** (`ziso/policy.json` + `ziso policy check|show`):
   blocked tools, blocked arg regexes, allowed target scopes (IPs/CIDRs/
   hostnames) enforced at the route_tool chokepoint. NO FILE = NO
   ENFORCEMENT (existing engagements untouched); intel-only tools are
   scope-exempt by design.
-- **Custom detector rules** (`suijin/detector_rules.json` + `suijin rules
+- **Custom detector rules** (`ziso/detector_rules.json` + `ziso rules
   validate|list`): regex detectors (field: body/path/ua/headers, weight
   1-10) loaded by the eval harness and battle watchdog; linted for regex/
   schema errors.
 
 ### Added — extensibility & resilience
-- **Module SDK** (`suijin module init|validate`): scaffolds a working pack
+- **Module SDK** (`ziso module init|validate`): scaffolds a working pack
   (manifest + implementation + skill doc); validation checks manifest
   schema, imports main.py, and verifies every declared tool is a callable
   with a docstring.
-- **Skill versioning** (`suijin skills history|diff|rollback`): every
+- **Skill versioning** (`ziso skills history|diff|rollback`): every
   edit_skill write snapshots the prior version (nanosecond-named, capped
-  at 25/skill) into suijin_agent/skill_history/.
+  at 25/skill) into ziso_agent/skill_history/.
 - **Provider failover**: `fallback_providers` config list honored via
   generate_with_failover (hard errors roll to the next provider; successes
   short-circuit); wired into llm_client.
@@ -2109,18 +2109,18 @@ smoke-verified post-sweep.
 ## [2.9.0] — 2026-08-18 — PURPLE ARENA
 
 ### Added
-- **`suijin export`** — chain-of-custody evidence bundles
+- **`ziso export`** — chain-of-custody evidence bundles
   (`tools/export_bundle.py`): zip of reports, audit trails, sessions,
   dossiers, both knowledge graphs + redacted config. Every file
   SHA-256-hashed in `manifest.json`; `custody.json` records when/host/
   commit. `--verify <zip>` re-hashes and flags mismatches, missing, or
   unlisted files (tamper + smuggling detection). Credentials excluded
   unless `--with-creds`.
-- **`suijin debrief`** — engagement analytics over audit trails
+- **`ziso debrief`** — engagement analytics over audit trails
   (`tools/debrief.py`): per-engagement table (actions/ok/fail/findings/
   cost/duration), fleet trends (avg duration, findings per engagement, top
   tools), `-v` per-engagement severity + tool-success breakdowns.
-- **`suijin replay`** — interactive engagement timeline (`tools/replay.py`):
+- **`ziso replay`** — interactive engagement timeline (`tools/replay.py`):
   Rich Live panes (thought / action+args / observation), space play-pause,
   arrows scrub, +/- speed, up/down 10-step jumps. `--list`, `--file`,
   `--export-md` full transcript; non-TTY prints the transcript directly.
@@ -2129,9 +2129,9 @@ smoke-verified post-sweep.
 ## [2.8.0] — 2026-08-17 — ABYSS CONSOLE (WEB DASHBOARD)
 
 ### Added
-- **`suijin ui`** — local-first web dashboard for the operator:
+- **`ziso ui`** — local-first web dashboard for the operator:
   - **Frontend**: React 18 + TypeScript + Vite single-page app in `webui/`
-    (sources) built to `suijin/ui/dist/` (committed — works without Node).
+    (sources) built to `ziso/ui/dist/` (committed — works without Node).
     "Abyss" design system: glass-morphism cards, neon-accent interactions,
     no shadows/eyebrow-lines, Gotham Medium (Montserrat stand-in — Gotham is
     commercial), Instrument Serif display stats, JetBrains Mono terminals.
@@ -2145,14 +2145,14 @@ smoke-verified post-sweep.
     port probes + copy-to-clipboard attack commands), Reports (audit
     summaries + file browser), Settings (redacted config, KB inventory,
     design tokens).
-  - **Backend** (`suijin/ui/server.py`): Flask + SSE, zero new Python deps.
+  - **Backend** (`ziso/ui/server.py`): Flask + SSE, zero new Python deps.
     `/api/events` pushes full snapshots every 3 s (leading frame on
     connect, keepalives); REST: overview, kb/search, report, session,
     config. Traffic entries enriched server-side with the REAL
     `anomaly_detector` so tiers match the TUI exactly. Report/session reads
     are workspace-confined (traversal 404s); config values matching
     key/token/secret/password redacted. Bound to 127.0.0.1 ONLY.
-    CLI: `suijin ui [--port] [--no-open]`; `npm run dev` in `webui/` proxies
+    CLI: `ziso ui [--port] [--no-open]`; `npm run dev` in `webui/` proxies
     `/api` for hot-reload development.
   - 17 backend tests (`test_ui_server.py`).
 - KB agent toolkit + phrase queries (landed earlier in the 2.8 window):
@@ -2160,7 +2160,7 @@ smoke-verified post-sweep.
   mine_failures, anonymize_report; `'"union select"'` ordered-phrase FTS5.
 
 ### Fixed
-- WebUI snapshot resolved `suijin/` paths from the repo root (labs list,
+- WebUI snapshot resolved `ziso/` paths from the repo root (labs list,
   provider config, red KG all silently empty) — PKG_DIR now anchored to the
   package dir. SPA fallback no longer masks missing assets with index.html.
 
@@ -2170,13 +2170,13 @@ smoke-verified post-sweep.
 - **KB-powered agent toolkit** (`tools/kb_tools.py`, 7 new offline tools):
   `suggest_exploit` (fingerprint -> GTFOBins privesc page + HackTricks +
   PayloadsAllTheThings leads), `find_wordlist` (SecLists keyword search that
-  **materializes** files into `suijin_agent/wordlists/` from the cached
+  **materializes** files into `ziso_agent/wordlists/` from the cached
   tarball — the DB copy can be truncated), `extract_payloads` (KB code
-  blocks -> `suijin_agent/payloads/`, 8-16k size window), `kb_stats`
+  blocks -> `ziso_agent/payloads/`, 8-16k size window), `kb_stats`
   (inventory), `wordlist_tool` (merge/dedupe/length-filter), `mine_failures`
   (SequenceMatcher clustering of `failure_db.json`), `anonymize_report`
   (regex scrubber for IPs/emails/bearer tokens/api keys/JWTs/private keys ->
-  `suijin_agent/reports/anonymized/`, localhost + FLAG{} preserved). Wired
+  `ziso_agent/reports/anonymized/`, localhost + FLAG{} preserved). Wired
   into dispatch routes, tool catalog (KB-dependent tools gated on the build),
   tool registry, MCP descriptions, and the HITL allowlist. 21 tests.
 - **Phrase queries in search_kb** — quoted spans become ordered FTS5
@@ -2185,14 +2185,14 @@ smoke-verified post-sweep.
 
 ### Added
 - **12 new non-interactive CLI commands** — every one offline, scriptable,
-  exit 0 on healthy: `suijin status` (one-page summary), `version`, `env`
+  exit 0 on healthy: `ziso status` (one-page summary), `version`, `env`
   (API key presence, names only — values never printed), `tools` (all tools
   with availability marks), `modules` (packs + deps), `skills`,
   `config show` (effective config, secrets redacted), `config validate`
   (Pydantic, exit 1 on failure), `workspace` (layout + usage + symlink
   health), `reports` (newest-first listing), `sessions` (with objectives),
-  `labs` (real ports + launch commands, scanned live from `suijin/lab/`).
-  Bare `suijin pull` / `suijin config` now print help instead of silently
+  `labs` (real ports + launch commands, scanned live from `ziso/lab/`).
+  Bare `ziso pull` / `ziso config` now print help instead of silently
   doing nothing. 23 new tests in `test_cli_commands.py`.
 - **Z.ai dual-endpoint selection** — `zai_endpoint` config picks the billing
   surface: `"coding"` **(default)** = GLM Coding Plan subscription endpoint
@@ -2205,11 +2205,11 @@ smoke-verified post-sweep.
   now gets a 403 message naming both endpoints and the exact fix (no blind
   retries). Exposed in the Settings TUI (`zai_endpoint` picker, zai-only),
   `RedConfig` validation (rejects typos like "free-tier"), constants
-  (`ZAI_ENDPOINT = "coding"`), and shown by `suijin doctor` / `suijin
+  (`ZAI_ENDPOINT = "coding"`), and shown by `ziso doctor` / `ziso
   status`. 27 tests in `test_zai_provider.py` (endpoint selection incl.
   case-insensitivity + unknown-value fallback to coding, URL constants
   pinned to Z.ai docs, 403 guidance, glm-5-turbo pricing, doctor row).
-- `suijin doctor` gained a `workspace` row (canonical dir + symlink health).
+- `ziso doctor` gained a `workspace` row (canonical dir + symlink health).
 
 ### Fixed
 - **DeepSeek timeout fall-through** — after exhausting retries the DeepSeek
@@ -2242,11 +2242,11 @@ smoke-verified post-sweep.
   scopes results to one KB source (unknown sources report what's available);
   `limit` arg clamps 1-20 (default 5). Works in FTS5 and LIKE fallback.
   Documented in the tool catalog, tool registry, and MCP descriptions.
-- **`suijin pull kb --status`** — offline: per-source doc counts, build date,
+- **`ziso pull kb --status`** — offline: per-source doc counts, build date,
   age, DB size, FTS5/LIKE mode, failed sources with retry commands, and the
   ENABLED/DISABLED verdict. Pull output now ends with an explicit
   `Knowledge base ENABLED` (or `PARTIALLY ENABLED`) line.
-- **`suijin selftest`** — offline smoke test (no network, no API keys):
+- **`ziso selftest`** — offline smoke test (no network, no API keys):
   core imports, KB gating consistency in built+disabled states, workspace
   anchor + symlink invariant, sandbox containment, path boundary guard,
   module loading. Exits non-zero on failure.
@@ -2264,36 +2264,36 @@ smoke-verified post-sweep.
   next ref), 600 s timeout, progress logging every 50 MB, stale `.part`
   files discarded before/after every attempt (never resumed). Large sources
   (SecLists ~300 MB) log a size warning before starting; `--list` shows it.
-- **One canonical `suijin_agent/` workspace** — new
+- **One canonical `ziso_agent/` workspace** — new
   `ensure_workspace_layout()` in `tools/workspace.py` (wired into
-  `tools/runtime.py` import): merges legacy real `suijin/suijin_agent/` up
+  `tools/runtime.py` import): merges legacy real `ziso/ziso_agent/` up
   into the root workspace (legacy live data wins collisions) and replaces
-  the inner path with a symlink `-> ../suijin_agent`. All 16 hard-coded
+  the inner path with a symlink `-> ../ziso_agent`. All 16 hard-coded
   path sites (session_replay, evidence_chain, report_exporter, audit_trail,
   goal_decomposer, failure_learner, burp_export, html_report,
   infra/workspace_fs, infra/job_runner, infra/output_offload,
   redteamer SOUL, credential_store) now
   import `WORKSPACE_DIR` from one place. Sandbox moved from
-  `~/suijin_agent/sandbox` ($HOME!) to `suijin_agent/sandbox`.
-  KB artifacts stay strictly in `suijin/` — never inside the workspace.
+  `~/ziso_agent/sandbox` ($HOME!) to `ziso_agent/sandbox`.
+  KB artifacts stay strictly in `ziso/` — never inside the workspace.
 - `install.sh` and the Dockerfile create the root workspace + symlink.
-- `tools/runtime.py` re-exports `DB_PATH` from `suijin/kb.py` (single owner).
+- `tools/runtime.py` re-exports `DB_PATH` from `ziso/kb.py` (single owner).
 
 ### Fixed
 - 190 MB stale `kb_cache/seclists.tar.part` from an aborted download —
   partials are now always cleaned up; download can never resume corrupt data.
 - `burp_export`/`html_report` wrote CWD-relative paths — now anchored to
-  `WORKSPACE_DIR/reports/` regardless of where suijin was launched from.
+  `WORKSPACE_DIR/reports/` regardless of where ziso was launched from.
 
 ## [2.5.0] — 2026-08-17 — OFFLINE KNOWLEDGE BASE
 
 ### Added
-- **`suijin pull kb`** — downloads pure-markdown/text security knowledge bases
+- **`ziso pull kb`** — downloads pure-markdown/text security knowledge bases
   (HackTricks, PayloadsAllTheThings, GTFOBins, LOLBAS, OWASP Cheat Sheets,
-  SecLists) as GitHub tarballs and compiles them into `suijin/kb.sqlite3`
+  SecLists) as GitHub tarballs and compiles them into `ziso/kb.sqlite3`
   (FTS5, porter tokenizer, BM25 ranking). The KB never ships with the repo —
   users build it on demand. Flags: `--force`, `--sources`, `--list`.
-  Tarballs cache in `suijin/kb_cache/`; a failed source is skipped and
+  Tarballs cache in `ziso/kb_cache/`; a failed source is skipped and
   reported (never kills the pull); compile is atomic (tmp-file replace).
 - **`search_kb` upgrade** — BM25-ranked top-5 with source attribution and
   FTS5 snippets (was `LIKE '%kw%'` LIMIT 3). LIKE fallback when FTS5 is
@@ -2312,36 +2312,36 @@ smoke-verified post-sweep.
 
 ### Fixed
 - `prompts/base.py` read `config.json` from CWD — safety modes silently
-  no-op'd when launched outside `suijin/`. Now package-dir anchored.
+  no-op'd when launched outside `ziso/`. Now package-dir anchored.
 - `cli.py doctor` checked the wrong config path and an impossible
-  `api_key` field; keys are detected from env / `suijin/.env` (incl. `ZAI_API_KEY`).
+  `api_key` field; keys are detected from env / `ziso/.env` (incl. `ZAI_API_KEY`).
 - `agent_graph.py` NameError (`datetime`/`timezone` unimported) on the
   crash-recovery path.
 - Version drift (`__init__` 1.35.0 vs cli 2.4.0) — version.json is now the
-  single source, read by `suijin/__init__.py` and `cli.py`.
+  single source, read by `ziso/__init__.py` and `cli.py`.
 
 ### Changed
 - ruff: 883 -> 0 errors; CI lint is now blocking; coverage floor 35 -> 40%.
 - Test deps removed from runtime `requirements.txt`;
   `duckduckgo-search` added (google_dork module dep).
 - Auto-generated config files untracked;
-  `.dockerignore` no longer bakes `suijin/.env` / `config.json` into images.
-- `suijin/kb.sqlite3` + `suijin/kb_cache/` are gitignored (KB never prepackaged).
+  `.dockerignore` no longer bakes `ziso/.env` / `config.json` into images.
+- `ziso/kb.sqlite3` + `ziso/kb_cache/` are gitignored (KB never prepackaged).
 - Tests: 360 -> 427 passing.
 ## [2.4.0] — 2026-08-13 — BACK TO ROOTS
 
 ### Removed
 - **Terminal shell (`tui/`)** — the opencode-derived shell and all its
-  references were scrapped. Suijin is now a single Python backend with one
-  interface: the classic Rich TUI (`python3 suijin/main.py`).
-- `suijin-tui.sh`, `suijin.json`, `.suijin/` (agents/commands), and the
+  references were scrapped. Ziso is now a single Python backend with one
+  interface: the classic Rich TUI (`python3 ziso/main.py`).
+- `ziso-tui.sh`, `ziso.json`, `.ziso/` (agents/commands), and the
   `tui` CI job (bun/oxlint/tsgo).
 
 ### Changed
-- `suijin/tools/dispatch.py` split into 8 focused modules
+- `ziso/tools/dispatch.py` split into 8 focused modules
   (`runtime`, `terminal`, `http_tools`, `metasploit`, `intel`, `reporting`,
   `jobs`, `aux_tools`) with a thin dispatcher and full back-compat re-exports.
-- `suijin/mcp_server.py` retained as an optional headless MCP bridge.
+- `ziso/mcp_server.py` retained as an optional headless MCP bridge.
 - version.json -> 2.4.0 (codename Back To Roots).
 
 ### Removed (emojis)
@@ -2351,23 +2351,23 @@ smoke-verified post-sweep.
 
 ### Added
 - **Terminal shell (`tui/`)** — fork of opencode v1.18.18 (MIT, credited in
-  `tui/README.md`) rebranded as Suijin: green theme, MED/USA logo, `suijin.json`
-  config, `.suijin/` agent/command directories, `suijin` CLI identity.
-- **MCP bridge (`suijin/mcp_server.py`)** — zero-dependency JSON-RPC stdio
+  `tui/README.md`) rebranded as Ziso: green theme, MED/USA logo, `ziso.json`
+  config, `.ziso/` agent/command directories, `ziso` CLI identity.
+- **MCP bridge (`ziso/mcp_server.py`)** — zero-dependency JSON-RPC stdio
   sidecar exposing the backend to the shell. Every backend tool is exposed under
   its own name (115 tools) with signature-derived input schemas; each call
   reports the tool and args used. Module packs are discovered at startup
   (`discover_modules()`).
-- Named agent presets (`.suijin/agents/`) — primary modes
+- Named agent presets (`.ziso/agents/`) — primary modes
   with the ported engagement doctrine; a red-team preset is the default
-  agent for new sessions (`default_agent` in `suijin.json`).
+  agent for new sessions (`default_agent` in `ziso.json`).
 - **Shell commands** — `/classic-tui` launches the classic Rich TUI in the
   shell's terminal; `/lab` starts the vulnerable lab on :5906.
-- **`suijin-tui.sh`** launcher — runs the runtime from the correct cwd and
+- **`ziso-tui.sh`** launcher — runs the runtime from the correct cwd and
   passes the repo root as the project directory.
 - **Dual-engine CI** — `tui` job in `.github/workflows/ci.yml` (bun install,
   oxlint, tsgo typecheck) alongside the Python matrix.
-- **MCP tests** (`suijin/tests/test_mcp_server.py`) — 15 tests: protocol,
+- **MCP tests** (`ziso/tests/test_mcp_server.py`) — 15 tests: protocol,
   per-tool registry, named tool calls, guardrails, detection.
 
 ### Fixed
@@ -2386,8 +2386,8 @@ smoke-verified post-sweep.
 
 ### Added
 - **`SECURITY.md`** — vulnerability disclosure policy, supported versions, security model with accepted-risk table
-- **`suijin/tests/test_llm_paths.py`** — 53 tests for AI-decision paths: providers pricing/usage/generate (DeepSeek success, 401/402/429, missing key, model remap, LobsterTrap routing), AI engine parsing (markdown/brace/fallback), prompt building, fail-open on API errors, action execution (commands, timeouts, code patches), oracle anomaly signals + payload mutations + hypotheses (LLM + heuristic fallback), supervisor verdicts + heuristics + cost guardrail + LLM-skip path
-- **`suijin/tests/test_red_smoke.py`** — 6 tests for the full red team loop with a stubbed graph: happy-path completion, state dump, proxy config, usage reset, graph-crash handling, sync wrapper
+- **`ziso/tests/test_llm_paths.py`** — 53 tests for AI-decision paths: providers pricing/usage/generate (DeepSeek success, 401/402/429, missing key, model remap, LobsterTrap routing), AI engine parsing (markdown/brace/fallback), prompt building, fail-open on API errors, action execution (commands, timeouts, code patches), oracle anomaly signals + payload mutations + hypotheses (LLM + heuristic fallback), supervisor verdicts + heuristics + cost guardrail + LLM-skip path
+- **`ziso/tests/test_red_smoke.py`** — 6 tests for the full red team loop with a stubbed graph: happy-path completion, state dump, proxy config, usage reset, graph-crash handling, sync wrapper
 
 ### Fixed
 - **oracle.py severity escalation bug** — `max("low", "high")` compared strings lexicographically ("low" > "high"), so high-severity signals (500s, SQL errors) were reported as low/medium. Added rank-based `_bump_severity()`.
@@ -2401,10 +2401,10 @@ smoke-verified post-sweep.
 ## [2.0.1] — 2026-08-12
 
 ### Added
-- **`suijin/core/constants.py`** — centralized magic strings: model IDs, default ports (5906/8080/55553), scoring thresholds (5/6/7/8/9), timeouts, limits, configurable TMP_DIR
-- **`suijin/tools/guardrails.py`** — extracted from dispatch.py: 14 blocked command patterns, `is_dangerous()`, `confirm_global_action()`
-- **`suijin/tools/workspace.py`** — extracted from dispatch.py: `resolve_workspace_path()` with symlink resolution, allowlist boundary checks
-- **`suijin/tests/test_tools.py`** — 43 behavioral tests: all 14 blocked patterns, edge cases (case insensitivity, whitespace), workspace security (symlink bypass, allowlist, traversal), constants validation (threshold ordering, TMP_DIR env var)
+- **`ziso/core/constants.py`** — centralized magic strings: model IDs, default ports (5906/8080/55553), scoring thresholds (5/6/7/8/9), timeouts, limits, configurable TMP_DIR
+- **`ziso/tools/guardrails.py`** — extracted from dispatch.py: 14 blocked command patterns, `is_dangerous()`, `confirm_global_action()`
+- **`ziso/tools/workspace.py`** — extracted from dispatch.py: `resolve_workspace_path()` with symlink resolution, allowlist boundary checks
+- **`ziso/tests/test_tools.py`** — 43 behavioral tests: all 14 blocked patterns, edge cases (case insensitivity, whitespace), workspace security (symlink bypass, allowlist, traversal), constants validation (threshold ordering, TMP_DIR env var)
 - **macOS path handling** — `/private/var/tmp` added to workspace allowlist for macOS symlink resolution
 
 ### Changed
@@ -2443,7 +2443,7 @@ smoke-verified post-sweep.
 - **Debug stderr print** in `ai_engine.py` — removed
 
 ### Removed
-- Hardcoded `SUIJIN-ADMIN-2026` admin key — replaced with env var + random fallback
+- Hardcoded `ZISO-ADMIN-2026` admin key — replaced with env var + random fallback
 - Exposed API key in `opencode.json` — rotated to placeholder
 - Live traffic source hardcoded to bundled lab only
 - All truncation points (15 across 6 files) — AI ingests entire codebase

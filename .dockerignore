@@ -11,5 +11,5 @@ test-results
 __pycache__
 *.pyc
 .pytest_cache
-.suijin-ws
-suijin/tests
+.ziso-ws
+ziso/tests

@@ -1,26 +1,26 @@
 #!/usr/bin/env bash
 #
-# Suijin Kali setup — run INSIDE an existing Kali container/VM:
+# Ziso Kali setup — run INSIDE an existing Kali container/VM:
 #
-#   curl -fsSL https://raw.githubusercontent.com/0xwi11iam/Suijin/main/kali-setup.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/manyinyire/Ma1/main/kali-setup.sh | bash
 #
-# Installs Suijin itself (+ optionally the full tool arsenal) and the
+# Installs Ziso itself (+ optionally the full tool arsenal) and the
 # docker CLI so BOXING works from inside:
-#   source  -> /opt/suijin/repo
-#   venv    -> /opt/suijin/venv
-#   launcher-> /usr/local/bin/suijin (already on PATH)
+#   source  -> /opt/ziso/repo
+#   venv    -> /opt/ziso/venv
+#   launcher-> /usr/local/bin/ziso (already on PATH)
 #
 # BOXING FROM INSIDE A CONTAINER: mount the host docker socket —
 #   docker run -v /var/run/docker.sock:/var/run/docker.sock ...
-# — and suijin box build creates the box as a SIBLING container on
+# — and ziso box build creates the box as a SIBLING container on
 # that daemon (no docker-in-docker needed).
 #
 # STOPS IMMEDIATELY if the host is not Kali.
-# Not Kali?  native install.sh + `suijin box build` carries the tools.
+# Not Kali?  native install.sh + `ziso box build` carries the tools.
 #
-# Env overrides: SUIJIN_REPO (default GitHub; may be a local checkout path)
-#                SUIJIN_INSTALL_DIR (default /opt/suijin)
-#                SUIJIN_SKIP_ARSENAL=1  skip the apt tool arsenal (boxing
+# Env overrides: ZISO_REPO (default GitHub; may be a local checkout path)
+#                ZISO_INSTALL_DIR (default /opt/ziso)
+#                ZISO_SKIP_ARSENAL=1  skip the apt tool arsenal (boxing
 #                carries the tools — right choice inside a container)
 #
 set -euo pipefail
@@ -46,20 +46,20 @@ if [ "$OS_ID" != "kali" ]; then
   # the apt ARSENAL groups are kali-packaged; on ubuntu/debian only the
   # skip-arsenal flow (the box carries the tools) is supported
   if [ "$OS_ID" = "ubuntu" ] || [ "$OS_ID" = "debian" ]; then
-    if [ "${SUIJIN_SKIP_ARSENAL:-0}" != "1" ]; then
-      printf "  ${RED}fail${OFF} $OS_ID is supported only with SUIJIN_SKIP_ARSENAL=1 (the box carries the tools).\n"
+    if [ "${ZISO_SKIP_ARSENAL:-0}" != "1" ]; then
+      printf "  ${RED}fail${OFF} $OS_ID is supported only with ZISO_SKIP_ARSENAL=1 (the box carries the tools).\n"
       exit 1
     fi
-    export SUIJIN_SKIP_ARSENAL=1
+    export ZISO_SKIP_ARSENAL=1
   else
     printf "  ${RED}fail${OFF} unsupported distro (ID=$OS_ID) — aborting.\n"
-    printf '        native installs: use install.sh, then `suijin box build`\n'
+    printf '        native installs: use install.sh, then `ziso box build`\n'
     exit 1
   fi
 fi
 
-INSTALL_DIR="${SUIJIN_INSTALL_DIR:-/opt/suijin}"
-REPO_URL="${SUIJIN_REPO:-https://github.com/0xwi11iam/Suijin.git}"
+INSTALL_DIR="${ZISO_INSTALL_DIR:-/opt/ziso}"
+REPO_URL="${ZISO_REPO:-https://github.com/manyinyire/Ma1.git}"
 REPO_DIR="$INSTALL_DIR/repo"
 VENV="$INSTALL_DIR/venv"
 
@@ -73,11 +73,11 @@ fi
 # TLS-intercepting networks (school/corp filters) break pip/https in
 # containers: mount or copy the HOST's CA bundle in and point this at
 # it — every later https call (pip, git, the BOX's own installs) works.
-HOST_CA="${SUIJIN_HOST_CA:-/tmp/host-cas.pem}"
+HOST_CA="${ZISO_HOST_CA:-/tmp/host-cas.pem}"
 if [ -r "$HOST_CA" ] && grep -q "BEGIN CERT" "$HOST_CA" 2>/dev/null; then
-  $SUDO cp "$HOST_CA" /usr/local/share/ca-certificates/suijin-host-cas.crt
+  $SUDO cp "$HOST_CA" /usr/local/share/ca-certificates/ziso-host-cas.crt
   $SUDO update-ca-certificates >/dev/null 2>&1 || warn "update-ca-certificates failed"
-  printf '#!/usr/bin/env bash\nexport PIP_CERT=/etc/ssl/certs/ca-certificates.crt\nexport REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt\nexport SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt\nexport GIT_SSL_CAINFO=/etc/ssl/certs/ca-certificates.crt\n' | $SUDO tee /etc/profile.d/suijin-ca.sh >/dev/null
+  printf '#!/usr/bin/env bash\nexport PIP_CERT=/etc/ssl/certs/ca-certificates.crt\nexport REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt\nexport SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt\nexport GIT_SSL_CAINFO=/etc/ssl/certs/ca-certificates.crt\n' | $SUDO tee /etc/profile.d/ziso-ca.sh >/dev/null
   export PIP_CERT=/etc/ssl/certs/ca-certificates.crt REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt
   note "host trust anchors installed ($HOST_CA)"
 fi
@@ -107,8 +107,8 @@ try_group "core+build"   "${APT_CORE[@]}"
 if ! $SUDO apt-get install -y -qq docker-cli >/dev/null 2>&1; then
   $SUDO apt-get install -y -qq docker.io >/dev/null 2>&1 || warn "docker CLI unavailable — boxing disabled in this container"
 fi
-if [ "${SUIJIN_SKIP_ARSENAL:-0}" = "1" ]; then
-  note "SUIJIN_SKIP_ARSENAL=1 — the box carries the tools (recommended inside containers)"
+if [ "${ZISO_SKIP_ARSENAL:-0}" = "1" ]; then
+  note "ZISO_SKIP_ARSENAL=1 — the box carries the tools (recommended inside containers)"
 else
   APT_WEB=(nmap masscan gobuster ffuf feroxbuster sqlmap nikto whatweb sslscan amass subfinder nuclei dirb dirbuster)
   APT_CRACK=(hydra john hashcat)
@@ -122,7 +122,7 @@ $SUDO apt-get clean && $SUDO rm -rf /var/lib/apt/lists/* 2>/dev/null || true
 ok "system packages done"
 
 # ── 2/5 python extras (pip) ────────────────────────────────────────────
-if [ "${SUIJIN_SKIP_ARSENAL:-0}" = "1" ]; then
+if [ "${ZISO_SKIP_ARSENAL:-0}" = "1" ]; then
   note "skipping pip extras too — the box carries the tools"
 else
   step "installing python extras (impacket, dnsrecon, wafw00f, dirsearch)"
@@ -133,8 +133,8 @@ else
   ok "pip extras done"
 fi
 
-# ── 3/5 suijin source + venv ───────────────────────────────────────────
-step "installing suijin ($REPO_URL)"
+# ── 3/5 ziso source + venv ───────────────────────────────────────────
+step "installing ziso ($REPO_URL)"
 mkdir -p "$INSTALL_DIR"
 if [ -d "$REPO_URL/.git" ]; then
   note "local source: $REPO_URL"
@@ -142,7 +142,7 @@ if [ -d "$REPO_URL/.git" ]; then
   # .venv is 170MB+ of host payload — neither belongs in a container
   mkdir -p "$REPO_DIR"
   tar czf - --exclude=.venv --exclude=.git --exclude=agent-vault \
-    --exclude=suijin_agent --exclude=__pycache__ --exclude=.pytest_cache --exclude=.ruff_cache \
+    --exclude=ziso_agent --exclude=__pycache__ --exclude=.pytest_cache --exclude=.ruff_cache \
     --exclude=node_modules -C "$REPO_URL" . | tar xzf - -C "$REPO_DIR"
 elif [ -d "$REPO_DIR/.git" ]; then
   git -C "$REPO_DIR" pull --ff-only >/dev/null 2>&1 || warn "pull failed — keeping current checkout"
@@ -153,20 +153,20 @@ if [ ! -x "$VENV/bin/python" ]; then
   python3 -m venv "$VENV" || fail "venv creation failed"
 fi
 "$VENV/bin/pip" install --quiet --upgrade pip
-"$VENV/bin/pip" install --quiet -r "$REPO_DIR/suijin/requirements.txt" || fail "python deps failed"
+"$VENV/bin/pip" install --quiet -r "$REPO_DIR/ziso/requirements.txt" || fail "python deps failed"
 ok "source + venv ready at $INSTALL_DIR"
 
 # ── 4/5 workspace + launcher ───────────────────────────────────────────
 step "preparing workspace + launcher"
-mkdir -p "$REPO_DIR/suijin_agent"
-if [ -d "$REPO_DIR/suijin/suijin_agent" ] && [ ! -L "$REPO_DIR/suijin/suijin_agent" ]; then
-  cp -R "$REPO_DIR/suijin/suijin_agent/." "$REPO_DIR/suijin_agent/" 2>/dev/null || true
-  rm -rf "$REPO_DIR/suijin/suijin_agent"
+mkdir -p "$REPO_DIR/ziso_agent"
+if [ -d "$REPO_DIR/ziso/ziso_agent" ] && [ ! -L "$REPO_DIR/ziso/ziso_agent" ]; then
+  cp -R "$REPO_DIR/ziso/ziso_agent/." "$REPO_DIR/ziso_agent/" 2>/dev/null || true
+  rm -rf "$REPO_DIR/ziso/ziso_agent"
 fi
-ln -sfn ../suijin_agent "$REPO_DIR/suijin/suijin_agent"
-LAUNCHER=/usr/local/bin/suijin
+ln -sfn ../ziso_agent "$REPO_DIR/ziso/ziso_agent"
+LAUNCHER=/usr/local/bin/ziso
 _launcher_body() {
-  printf '#!/usr/bin/env bash\n# Suijin launcher — generated by kali-setup.sh\nexec "%s/bin/python" "%s/suijin/modules/console/lib/cli.py" "$@"\n' "$VENV" "$REPO_DIR"
+  printf '#!/usr/bin/env bash\n# Ziso launcher — generated by kali-setup.sh\nexec "%s/bin/python" "%s/ziso/modules/console/lib/cli.py" "$@"\n' "$VENV" "$REPO_DIR"
 }
 if [ "$(id -u)" -eq 0 ]; then
   _launcher_body > "$LAUNCHER"
@@ -175,11 +175,11 @@ else
   _launcher_body | $SUDO tee "$LAUNCHER" >/dev/null
   $SUDO chmod +x "$LAUNCHER"
 fi
-ok "suijin on PATH ($LAUNCHER)"
+ok "ziso on PATH ($LAUNCHER)"
 
 # ── 5/5 verify ─────────────────────────────────────────────────────────
-step "verifying (suijin doctor)"
-"$VENV/bin/python" "$REPO_DIR/suijin/modules/console/lib/cli.py" doctor || warn "doctor flagged issues above (usually optional tools)"
+step "verifying (ziso doctor)"
+"$VENV/bin/python" "$REPO_DIR/ziso/modules/console/lib/cli.py" doctor || warn "doctor flagged issues above (usually optional tools)"
 ok "setup complete"
 
 ELAPSED=$(( $(date +%s) - T0 ))
@@ -189,9 +189,9 @@ cat <<EOF
   │   Kali setup complete                           │
   │   elapsed: ${ELAPSED}s   install: ${INSTALL_DIR}│
   ├─────────────────────────────────────────────────┤
-  │   start:    suijin                              │
-  │   verify:   suijin doctor                       │
-  │   workspace:${REPO_DIR}/suijin_agent            │
+  │   start:    ziso                              │
+  │   verify:   ziso doctor                       │
+  │   workspace:${REPO_DIR}/ziso_agent            │
   └─────────────────────────────────────────────────┘
 EOF
 printf "${OFF}\n"

@@ -4,18 +4,18 @@ import { DataBrowser } from "@/ops/data-browser";
 import { Mono, Panel } from "@/ops/ui";
 
 const DOORS = [
-  { icon: Braces, name: "Python", body: <>Import <Mono>data_hub</Mono> from <Mono>suijin.server.web</Mono>: <Mono>catalog()</Mono>, <Mono>read(store, **filters)</Mono>, <Mono>watch(fn)</Mono>.</> },
+  { icon: Braces, name: "Python", body: <>Import <Mono>data_hub</Mono> from <Mono>ziso.server.web</Mono>: <Mono>catalog()</Mono>, <Mono>read(store, **filters)</Mono>, <Mono>watch(fn)</Mono>.</> },
   { icon: Waypoints, name: "HTTP", body: <><Mono>GET /api/data/catalog</Mono>, <Mono>GET /api/data/stores/{"{id}"}</Mono>, and <Mono>WS /api/data/stream</Mono> for every change.</> },
   { icon: Radio, name: "Mesh bus", body: <>Ask on <Mono>/data/query</Mono>; every change is published on <Mono>/data/change</Mono> as <Mono>{"{store, rows, at}"}</Mono>.</> },
 ];
 
-/** Every piece of local Suijin data, in one browsable place. */
+/** Every piece of local Ziso data, in one browsable place. */
 export function DataPage() {
   return (
     <PageContent>
       <PageHeader
         title="Data"
-        summary="Every place Suijin keeps data: the swarm database, each engagement, the config, the knowledge graph, the registries. With live row counts, and the same door open to plugins and scripts."
+        summary="Every place Ziso keeps data: the swarm database, each engagement, the config, the knowledge graph, the registries. With live row counts, and the same door open to plugins and scripts."
       />
       <DataBrowser />
       <Panel>

@@ -1,4 +1,4 @@
-// suijin: copied verbatim from 0 packages/engine/src/shared/executed-poc.ts @ 78d453c0
+// ziso: copied verbatim from 0 packages/engine/src/shared/executed-poc.ts @ 78d453c0
 /**
  * Executed proof of concept: data model, wording and claim rules (pure).
  *

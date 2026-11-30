@@ -1,6 +1,0 @@
-{
-  "version": "7.3.1",
-  "codename": "Suijin OS",
-  "release_date": "2026-10-25",
-  "description": "Suijin OS v7.3.1 \u2014 headless-terminal hardening for the box tui: a missing/dumb TERM falls back to xterm, 8/16-color terminals get a safe gray, and any curses startup failure degrades to the verb-based path (build/status/enter/shell) instead of a traceback."
-}

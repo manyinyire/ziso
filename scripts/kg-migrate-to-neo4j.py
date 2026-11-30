@@ -15,9 +15,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from suijin.modules.redteam.lib.intel.kg_backend import Neo4jKG  # noqa: E402
+from ziso.modules.redteam.lib.intel.kg_backend import Neo4jKG  # noqa: E402
 
-JSON_PATH = Path(__file__).resolve().parents[1] / "suijin/server/redteam/lib/intel/knowledge_graph.json"
+JSON_PATH = Path(__file__).resolve().parents[1] / "ziso/server/redteam/lib/intel/knowledge_graph.json"
 DEFAULT_URI = "bolt://127.0.0.1:7687"
 
 
@@ -31,7 +31,7 @@ def main() -> int:
     if not password:
         import os
 
-        password = os.environ.get("SUIJIN_NEO4J_PASSWORD", "suijn-kg-local")
+        password = os.environ.get("ZISO_NEO4J_PASSWORD", "suijn-kg-local")
 
     data = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     kg = Neo4jKG(uri, "neo4j", password)

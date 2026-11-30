@@ -118,7 +118,7 @@ function ConnectedBackendShell() {
     const timer = setInterval(tick, 15_000);
     return () => { clearInterval(timer); controller.abort(); };
   }, []);
-  // SUIJIN DEMO MODE: one demo host — mount it without asking.
+  // ZISO DEMO MODE: one demo host — mount it without asking.
   useEffect(() => {
     if (!selected && backends.length === 1) setSelected(backends[0]!);
   }, [backends, selected]);

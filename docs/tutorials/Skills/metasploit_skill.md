@@ -119,7 +119,7 @@ To enable RPC mode, start `msfrpcd`:
 ```
 msfrpcd -P your_password -S
 ```
-Then set `metasploit_rpc_password` in the Suijin config via Settings.
+Then set `metasploit_rpc_password` in the Ziso config via Settings.
 
 ---
 

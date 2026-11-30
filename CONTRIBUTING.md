@@ -1,6 +1,6 @@
-# Contributing to Suijin
+# Contributing to Ziso
 
-Thank you for your interest in contributing! Suijin is an autonomous red-team security platform. This guide covers everything you need to start contributing.
+Thank you for your interest in contributing! Ziso is an autonomous red-team security platform. This guide covers everything you need to start contributing.
 
 ## Developer Setup
 
@@ -13,49 +13,35 @@ Thank you for your interest in contributing! Suijin is an autonomous red-team se
 ### Quick Start
 
 ```bash
-git clone https://github.com/0xwi11iam/Suijin.git
-cd suijin-security
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r suijin/requirements.txt
-
-# Set your API key
-echo "DEEPSEEK_API_KEY=sk-..." > suijin/.env
-
-# Verify setup
-python3 -m pytest suijin/tests/ -q
+git clone https://github.com/manyinyire/Ma1.git
+cd Ma1
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+ziso version
+python -m pytest ziso/tests/ -m "not ai" --timeout=300
 ```
 
-### Project Structure
-
-```
-suijin/
-├── core/           # State machine, red teamer, config, constants
-├── tools/          # 85-tool dispatch, guardrails, workspace, providers
-├── tests/          # pytest suite (7 files, 134 tests)
-├── lab/            # Deliberately vulnerable labs (25-endpoint Flask app, CloudBoard Next)
-├── skills/         # Attack skill definitions (SQLi, XSS, SSRF, SSTI, etc.)
-├── prompts/        # LLM system prompts (red team)
-└── main.py         # TUI entry point (Rich console)
-Modules/            # Tool wrappers (nmap, sqlmap, hydra, metasploit, etc.)
-suijin_agent/       # Agent workspace (outputs, payloads, scripts)
-```
+Configure model credentials with `ziso settings`; do not store operator secrets
+in the source tree. See [ARCHITECTURE.md](ARCHITECTURE.md) for the current layout.
+The React client setup is documented in [README.md](README.md#build-the-web-console).
 
 ## Development Workflow
 
 ### Running Tests
 
 ```bash
-# Full suite (~1 second)
-python3 -m pytest suijin/tests/ -q
+# Backend suite (excludes live AI tests)
+python3 -m pytest ziso/tests/ -q -m "not ai"
 
 # Specific file
-python3 -m pytest suijin/tests/test_tools.py -v
+python3 -m pytest ziso/tests/tools/test_tools.py -v
 
 # Skip slow/AI tests
-python3 -m pytest suijin/tests/ -q -m "not slow and not ai"
+python3 -m pytest ziso/tests/ -q -m "not slow and not ai"
 
 # With coverage
-python3 -m pytest suijin/tests/ --cov=suijin --cov-report=term-missing
+python3 -m pytest ziso/tests/ --cov=ziso --cov-report=term-missing
 ```
 
 ### Linting & Type Checking
@@ -63,11 +49,11 @@ python3 -m pytest suijin/tests/ --cov=suijin --cov-report=term-missing
 ```bash
 # Ruff (configured in pyproject.toml)
 pip install ruff
-ruff check suijin/
-ruff format --check suijin/
+ruff check ziso/
+ruff format --check ziso/
 
 # Pyright (configured in pyproject.toml)
-pyright suijin/
+pyright ziso/
 ```
 
 ### Pre-commit Hooks
@@ -98,16 +84,16 @@ See [`docs/adr/`](docs/adr/) for Architecture Decision Records:
 
 ## Adding a New Tool
 
-1. Create wrapper in `Modules/` (or use existing wrappers in `suijin/tools/`)
-2. Register in `suijin/tools/dispatch.py` tool routing table
-3. Add skill definition in `suijin/skills/` if it's an attack technique
-4. Add tests in `suijin/tests/`
+1. Create wrapper in `Modules/` (or use existing wrappers in `ziso/tools/`)
+2. Register in `ziso/tools/dispatch.py` tool routing table
+3. Add skill definition in `ziso/skills/` if it's an attack technique
+4. Add tests in `ziso/tests/`
 
 ## Adding a New Attack Pattern Detector
 
-1. Add regex pattern to `_ATTACK_PATTERNS` in `suijin/core/blue/tui/feed.py`
+1. Add regex pattern to `_ATTACK_PATTERNS` in `ziso/core/blue/tui/feed.py`
 2. Set appropriate weight (1–5)
-3. Add test in `suijin/tests/test_blue_team.py`
+3. Add test in `ziso/tests/test_blue_team.py`
 4. Update the pattern table in `README.md`
 
 ## Code Style
@@ -116,9 +102,9 @@ See [`docs/adr/`](docs/adr/) for Architecture Decision Records:
 - **Quotes**: Double quotes (configured in ruff)
 - **Error handling**: No bare `except:` — always `except Exception` with logging
 - **Types**: Use `from __future__ import annotations` for forward references
-- **Constants**: Use `suijin.core.constants` — never hardcode model IDs, ports, or thresholds
-- **Config**: Validate with Pydantic models in `suijin/core/config_models.py`
-- **Paths**: Use `suijin/core/paths.py` for tmp paths, `suijin/tools/workspace.py` for workspace paths
+- **Constants**: Use `ziso.core.constants` — never hardcode model IDs, ports, or thresholds
+- **Config**: Validate with Pydantic models in `ziso/core/config_models.py`
+- **Paths**: Use `ziso/core/paths.py` for tmp paths, `ziso/tools/workspace.py` for workspace paths
 
 ## Commit Conventions
 

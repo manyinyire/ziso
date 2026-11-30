@@ -1,6 +1,6 @@
 /**
  * Boxes and the warm pile: the container engine, the sandbox template image, the persistent
- * Suijin box, every sandbox an agent runs in, and the pile of pre-created ones held ready.
+ * Ziso box, every sandbox an agent runs in, and the pile of pre-created ones held ready.
  */
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -20,7 +20,7 @@ function EngineBanner({ boxes }: { boxes: OpsBoxes }) {
   if (boxes.engine !== "running") {
     return (
       <p data-boxes-engine="off" className="text-sm leading-6 text-muted-foreground">
-        No container engine is answering. Boxed agents need OrbStack or Docker; Suijin never starts one on its own.
+        No container engine is answering. Boxed agents need OrbStack or Docker; Ziso never starts one on its own.
         Host agents, chats and engagements work without it.
       </p>
     );
@@ -30,7 +30,7 @@ function EngineBanner({ boxes }: { boxes: OpsBoxes }) {
 
 function ImageCard({ boxes, build }: { boxes: OpsBoxes; build: OpsOverview["image_build"] }) {
   const { run, pending } = useRun();
-  const image = boxes.image ?? { name: "suijin/sandbox-base", tag: "", exists: false, fresh: null };
+  const image = boxes.image ?? { name: "ziso/sandbox-base", tag: "", exists: false, fresh: null };
   const [rebuild, setRebuild] = useState(false);
   // With no engine running nothing looks at images: the console says so instead of "not built".
   const engineOff = boxes.engine !== "running";
@@ -48,7 +48,7 @@ function ImageCard({ boxes, build }: { boxes: OpsBoxes; build: OpsOverview["imag
       <p className="text-xs leading-5 text-muted-foreground">
         {engineOff
           ? "Every sandbox starts from this image. With no engine running the console does not look at images; start OrbStack or Docker to see it and build it."
-          : "Every sandbox starts from this image. It is rebuilt once per Suijin change; running agents are untouched."}
+          : "Every sandbox starts from this image. It is rebuilt once per Ziso change; running agents are untouched."}
       </p>
       <div className="flex flex-wrap gap-2">
         {boxes.engine === "running" && (
@@ -87,7 +87,7 @@ function SandboxesTable({ boxes }: { boxes: OpsBoxes }) {
           {!rows.length && <EmptyRow colSpan={6}>No agent sandbox is running.</EmptyRow>}
           {rows.map((box) => (
             <TableRow key={box.name} data-sandbox={box.name}>
-              <Td className="max-w-[22rem]"><div className="truncate font-mono text-[12px]" title={box.name}>{box.name.replace(/^suijin-sbx-/, "")}</div></Td>
+              <Td className="max-w-[22rem]"><div className="truncate font-mono text-[12px]" title={box.name}>{box.name.replace(/^ziso-sbx-/, "")}</div></Td>
               <Td><Mono className="text-muted-foreground">{box.engagement || "—"}</Mono></Td>
               <Td><Mono className="text-muted-foreground">{box.identity || "—"}</Mono></Td>
               <Td><StateBadge tone={box.running ? "emerald" : "neutral"}>{box.status || (box.running ? "up" : "stopped")}</StateBadge></Td>
@@ -174,7 +174,7 @@ function PileCard({ boxes, overview }: { boxes: OpsBoxes; overview: OpsOverview 
 export function BoxesPanel({ overview }: { overview: OpsOverview }) {
   const boxes = overview.boxes;
   const { run, pending } = useRun();
-  const box = boxes.box ?? { engine: "", name: "suijin-box", adopted: false, state: "unknown" };
+  const box = boxes.box ?? { engine: "", name: "ziso-box", adopted: false, state: "unknown" };
   const running = (boxes.sandboxes ?? []).filter((sandbox) => sandbox.running).length;
   return (
     <Panel
@@ -187,7 +187,7 @@ export function BoxesPanel({ overview }: { overview: OpsOverview }) {
         <Stat label="Engine" tone={boxes.engine === "running" ? "emerald" : "neutral"} value={boxes.loading ? "checking" : boxes.engine === "running" ? "running" : "not running"} hint={boxes.loading ? "looking, without waking anything" : boxes.engine_socket ? "socket present" : "OrbStack or Docker"} />
         <Stat label="Agent sandboxes" tone={running ? "sky" : "neutral"} value={running} hint={`${(boxes.sandboxes ?? []).length - running} stopped`} />
         <Stat label="Warm pile" tone={(boxes.pool?.size ?? 0) ? "sky" : "neutral"} value={boxes.pool?.size ?? 0} hint={`target ${boxes.pool?.target ?? 0}`} />
-        <Stat label="Suijin box" tone={box.state === "running" ? "emerald" : "neutral"} value={boxes.loading ? "checking" : box.state} hint={box.note ?? `${box.name}${box.adopted ? " · adopted" : ""}${box.engine ? ` · ${box.engine}` : ""}`} />
+        <Stat label="Ziso box" tone={box.state === "running" ? "emerald" : "neutral"} value={boxes.loading ? "checking" : box.state} hint={box.note ?? `${box.name}${box.adopted ? " · adopted" : ""}${box.engine ? ` · ${box.engine}` : ""}`} />
       </div>
       <div className="mt-3"><EngineBanner boxes={boxes} /></div>
       <div className="mt-4 grid gap-3 lg:grid-cols-3">
@@ -195,7 +195,7 @@ export function BoxesPanel({ overview }: { overview: OpsOverview }) {
         <div className="rounded-[var(--radius-control,8px)] border border-border/60 p-3.5"><ImageCard boxes={boxes} build={overview.image_build} /></div>
         <div className="rounded-[var(--radius-control,8px)] border border-border/60 p-3.5 text-sm leading-6 text-muted-foreground">
           <div className="text-foreground">What a sandbox is</div>
-          A sealed Linux container with Suijin and its tools. It sees the config read-only and shares the swarm database and engagement folders.
+          A sealed Linux container with Ziso and its tools. It sees the config read-only and shares the swarm database and engagement folders.
           It is created with <Mono>--rm</Mono>, so it removes itself when its agent exits. Three mounts, nothing else from this machine.
         </div>
       </div>

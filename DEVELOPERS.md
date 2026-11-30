@@ -1,11 +1,11 @@
-# Suijin — Developer Guide
+# Ziso — Developer Guide
 
 This is a large, deliberately structured codebase. This document is the
 map: where things live, why, and how to change them safely.
 
 ## The one-paragraph mental model
 
-Suijin is an operating system for security automation. A tiny **kernel**
+Ziso is an operating system for security automation. A tiny **kernel**
 (stdlib-only, ~1,400 lines) boots **modules** — self-contained units that
 register tools and services on a shared **Context** — and the agent,
 consoles, and 84 tool packs are all just modules. No module imports
@@ -16,7 +16,7 @@ architecture cannot rot by accident.
 ## Repository tour
 
 ```
-suijin/
+ziso/
 ├── kernel/          the OS core — DO NOT import app code here (tested)
 │   ├── controller.py   boot(): scan roots -> resolve DAG -> lifecycle
 │   ├── context.py      the Context: services, tools, call_tool audit
@@ -44,7 +44,7 @@ suijin/
 ├── lab/             vulnerable target apps (battle mode spars here)
 ├── tests/           per-module suites + architecture/ + kernel/
 └── main.py          TUI entrypoint (Docker ENTRYPOINT)
-suijin_agent/        THE workspace: outputs/ (all artifacts), caches/,
+ziso_agent/        THE workspace: outputs/ (all artifacts), caches/,
                      configs, scripts/ — the one volume that matters
 ```
 
@@ -71,17 +71,17 @@ Four rungs, zero overlap — pick the smallest one that fits:
 
 | Rung | You write | You get | Where |
 |---|---|---|---|
-| **Skill** | `foo.md` | prompt knowledge | `suijin/skills/` |
-| **Addon** | `foo/main.py` (plain functions) | auto-registered tools | `suijin/addons/` |
-| **Pack** | manifest + main + skill.md | tools + skills + kernel unit | `suijin/modules/` or `~/.suijin/modules/` |
-| **Module** | plugin.json + `__init__.py` + lib/ | full lifecycle + services | `suijin/modules/` |
+| **Skill** | `foo.md` | prompt knowledge | `ziso/skills/` |
+| **Addon** | `foo/main.py` (plain functions) | auto-registered tools | `ziso/addons/` |
+| **Pack** | manifest + main + skill.md | tools + skills + kernel unit | `ziso/modules/` or `~/.ziso/modules/` |
+| **Module** | plugin.json + `__init__.py` + lib/ | full lifecycle + services | `ziso/modules/` |
 
 ### Add a skill (30 seconds)
-Drop `suijin/skills/my-skill.md`. Next boot it's in the system prompt
+Drop `ziso/skills/my-skill.md`. Next boot it's in the system prompt
 (8KB/file, 64KB total budget). `<!-- skip` keeps a draft dormant.
 
 ### Add an addon (2 minutes)
-`suijin/addons/mytools/main.py`:
+`ziso/addons/mytools/main.py`:
 ```python
 def zap(host: str = "") -> str:
     """Zap a host."""
@@ -91,12 +91,12 @@ def zap(host: str = "") -> str:
 ```
 Public callables only; return strings; validate inputs. They become
 tools at boot (dispatch + kernel + catalog — tested). Graduating:
-`suijin module adopt mytools`.
+`ziso module adopt mytools`.
 
 ### Add a pack (5 minutes)
-`suijin module init mypack` scaffolds `~/.suijin/modules/mypack/`
+`ziso module init mypack` scaffolds `~/.ziso/modules/mypack/`
 (manifest.json + main.py + skill.md + plugin.json + entry.py — it boots).
-Implement the functions, `suijin module validate mypack`.
+Implement the functions, `ziso module validate mypack`.
 
 ### Add a first-party module
 Copy `modules/skills/` (smallest real example) or `modules/addons/`.
@@ -123,7 +123,7 @@ calling `ToolAudit.record(...)` — never raise from audit code.
 
 ## Desktop app (`desktop/`)
 
-A Tauri+React client of the gateway (`suijin gateway`): approvals/
+A Tauri+React client of the gateway (`ziso gateway`): approvals/
 ask-operator inbox (interactive-first), live engagement stream,
 dashboard. Types generated from the gateway's OpenAPI (`npm run gen`
 inside desktop/) — core and UI share one schema by construction. See
@@ -152,11 +152,11 @@ curated tools; metasploit behind `--build-arg WITH_METASPLOIT=1`).
   surface, append-only, arg digests only.
 - **Cost governor** (`platform/lib/governor.py`): hard budget stop in
   the think loop (`max_cost_usd`); metering (`ops/lib/metering.py`)
-  powers the `suijin status` leaderboard/forecast.
+  powers the `ziso status` leaderboard/forecast.
 - **Recipes** (`tools/lib/recipes.py`): multi-tool macros + the miner
-  (`suijin recipes mine`); decomposer (`agent/lib/decompose.py`)
-  behind `suijin plan`.
-- **Pack authoring gate**: `suijin module test <name>` — run it before
+  (`ziso recipes mine`); decomposer (`agent/lib/decompose.py`)
+  behind `ziso plan`.
+- **Pack authoring gate**: `ziso module test <name>` — run it before
   publishing any pack.
 - **Marketplace** (`modules/marketplace.py`): any URL can serve an
   index; installs are hash-pinned; updates roll back. Publish by
@@ -165,14 +165,14 @@ curated tools; metasploit behind `--build-arg WITH_METASPLOIT=1`).
 ## Test gates (run before every commit)
 
 ```bash
-.venv/bin/python -m pytest suijin/tests -q -m "not ai and not slow"
-.venv/bin/ruff check suijin/ && .venv/bin/ruff format --check suijin/
+.venv/bin/python -m pytest ziso/tests -q -m "not ai and not slow"
+.venv/bin/ruff check ziso/ && .venv/bin/ruff format --check ziso/
 ```
 
 The standing boot probe (run too):
 ```bash
-.venv/bin/python -c "from pathlib import Path; from suijin.kernel import controller; \
-ctx, r = controller.boot(module_roots=[Path('suijin/modules')], quiet=True); \
+.venv/bin/python -c "from pathlib import Path; from ziso.kernel import controller; \
+ctx, r = controller.boot(module_roots=[Path('ziso/modules')], quiet=True); \
 print(len(r.boot_order), 'units', len(ctx.tool_names()), 'tools', len(r.skipped), 'skipped'); ctx.shutdown()"
 ```
 
@@ -201,7 +201,7 @@ Gate suites that will catch architecture drift:
 ## Release checklist
 
 1. Full gates green (tests, ruff, boot probe, wheel build).
-2. `suijin/version.json` + `pyproject.toml` versions bumped together
+2. `ziso/version.json` + `pyproject.toml` versions bumped together
    (`tests/architecture/test_packaging.py` pins equality).
 3. CHANGELOG entry; README counts updated; ARCHITECTURE.md if structure
    changed; this file if conventions changed.

@@ -2,12 +2,12 @@
 """Skill generator — produces structured SKILL.md files from OWASP WSTG data.
 
 The CyberStrike insight: they generate 200+ skills from MITRE ATT&CK and
-NIST data programmatically. Suijin's 43 hand-written skills are good but
+NIST data programmatically. Ziso's 43 hand-written skills are good but
 can't scale. This generator produces skill files with YAML frontmatter
 (chain metadata, CWE IDs, severity boosts) from public WSTG categories.
 
 Usage:
-    .venv/bin/python scripts_dev/generate_wstg_skills.py --output suijin/server/agent/lib/skills/
+    .venv/bin/python scripts_dev/generate_wstg_skills.py --output ziso/server/agent/lib/skills/
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-# WSTG categories mapped to Suijin skill format with chain metadata
+# WSTG categories mapped to Ziso skill format with chain metadata
 # Source: OWASP Web Security Testing Guide v4.2 categories
 WSTG_SKILLS = {
     "wstg-info-gathering": {
@@ -200,7 +200,7 @@ def generate_skill(key: str, data: dict) -> str:
         f'description: "{data["description"][:120]}"',
         f'category: "{data["category"]}"',
         'version: "1.0"',
-        'author: "suijin-wstg-generator"',
+        'author: "ziso-wstg-generator"',
         "tags:",
     ]
     for tag in data.get("chains_with", []):

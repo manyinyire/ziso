@@ -47,14 +47,14 @@ export function ServicePluginsControl({ filter = "" }: { filter?: string }) {
         <Button variant={tab === "connected" ? "secondary" : "ghost"} size="sm" aria-pressed={tab === "connected"} onClick={() => setTab("connected")}>Active{connectedCount > 0 ? ` · ${connectedCount}` : ""}</Button>
       </div>
     </div>
-    <p className="text-xs text-muted-foreground">Every installed Suijin module pack. The switch enables or disables the module; core-tier packs cannot be disabled.</p>
+    <p className="text-xs text-muted-foreground">Every installed Ziso module pack. The switch enables or disables the module; core-tier packs cannot be disabled.</p>
     {inventory.isPending && <LoadingState label="Loading integrations…" variant="cards" />}
     {inventory.error && <div className="space-y-3"><Feedback error={inventory.error} /><Button variant="secondary" onClick={() => void inventory.refetch()} disabled={inventory.isFetching}>Try again</Button></div>}
     {inventory.data && items.length === 0 && <p className="py-8 text-sm text-muted-foreground">{filter.trim() ? "No integrations match your search." : "No modules available."}</p>}
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
       {items.map(item => <article key={item.id} className="flex min-w-0 flex-col gap-4 rounded-[var(--radius-panel,16px)] bg-muted/35 p-5 transition-colors duration-150 motion-reduce:transition-none hover:bg-muted/55" ref={element => { if (toggle.variables?.id === item.id) trigger.current = element; }}>
         <div className="flex items-center gap-3"><div className="flex size-10 shrink-0 items-center justify-center rounded-[var(--radius-menu,12px)] bg-background/60 text-foreground"><ServiceIcon item={item} /></div><h3 className="min-w-0 flex-1 text-sm font-medium">{item.name}</h3>{item.configured && <Switch checked={item.enabled} aria-label={`Enable ${item.name}`} disabled={toggle.isPending && toggle.variables?.id === item.id} onCheckedChange={enabled => toggle.mutate({ id: item.id, enabled })} />}</div>
-        <p className="flex-1 text-sm leading-6 text-muted-foreground">{item.description || "Suijin module pack."}</p>
+        <p className="flex-1 text-sm leading-6 text-muted-foreground">{item.description || "Ziso module pack."}</p>
         <div className="flex items-center justify-between gap-3">
           <span className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">{item.enabled && <Check aria-hidden="true" className="size-3.5 text-primary-text" />}{item.enabled ? "Active" : "Off"}</span>
         </div>

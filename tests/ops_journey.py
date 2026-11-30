@@ -29,7 +29,7 @@ import traceback
 
 faulthandler.dump_traceback_later(45, repeat=True)
 threading.Timer(300, lambda: os._exit(3)).start()
-OUT = os.path.expanduser("~/suijin/server/web/.opencode/shots")
+OUT = os.path.expanduser("~/ziso/server/web/.opencode/shots")
 MESH_MARK = f"qa journey: mesh check {os.getpid()}"      # unique per run: a killed run never cleans its own line
 TAG = sys.argv[1] if len(sys.argv) > 1 else "ops"
 os.makedirs(OUT, exist_ok=True)
@@ -83,17 +83,17 @@ try:
         # A chat of its own, with a tool call in its journal, for step ② to open.
         _status, made = api("/api/console/sessions", {"title": "qa journey: a chat with a tool call", "kind": "chat"})
         own_chat = made["session"]["id"]
-        journal = os.path.expanduser(f"~/.suijin/engagements/{own_chat}/events.jsonl")
+        journal = os.path.expanduser(f"~/.ziso/engagements/{own_chat}/events.jsonl")
         stamp = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         records = [
-            {"kind": "user.message", "content": "Use the suijin_doctor tool, then answer in one short sentence.", "author": "operator", "seq": 1, "ts": stamp},
+            {"kind": "user.message", "content": "Use the ziso_doctor tool, then answer in one short sentence.", "author": "operator", "seq": 1, "ts": stamp},
             {"kind": "assistant.reasoning", "content": "The operator asked for a health check; the tool answers it.", "seq": 2, "ts": stamp},
-            {"kind": "tool.call", "id": "qa-1-suijin_doct", "name": "suijin_doctor", "args": {}, "agent": "qa-agent", "seq": 3, "ts": stamp},
-            {"kind": "tool.result", "id": "qa-1-suijin_doct", "ok": True, "agent": "qa-agent", "seq": 3, "ts": stamp,
+            {"kind": "tool.call", "id": "qa-1-ziso_doct", "name": "ziso_doctor", "args": {}, "agent": "qa-agent", "seq": 3, "ts": stamp},
+            {"kind": "tool.result", "id": "qa-1-ziso_doct", "ok": True, "agent": "qa-agent", "seq": 3, "ts": stamp,
              "output": json.dumps({"status": "healthy", "provider": "zai", "context": 49, "models": ["glm-5.3"], "checked": True}, indent=2)},
             {"kind": "tool.call", "id": "qa-2-local_sys_i", "name": "local_sys_info", "args": {}, "agent": "qa-agent", "seq": 4, "ts": stamp},
             {"kind": "tool.result", "id": "qa-2-local_sys_i", "output": "ok", "ok": True, "agent": "qa-agent", "seq": 4, "ts": stamp},
-            {"kind": "assistant.message", "content": "Suijin is healthy.", "agent": "qa-agent", "seq": 5, "ts": stamp},
+            {"kind": "assistant.message", "content": "Ziso is healthy.", "agent": "qa-agent", "seq": 5, "ts": stamp},
         ]
         os.makedirs(os.path.dirname(journal), exist_ok=True)
         with open(journal, "a", encoding="utf-8") as handle:
@@ -211,7 +211,7 @@ try:
     check("saying something on the mesh lands in the mesh log", mesh_line.count() == 1, f"{mesh_line.count()} rows for this run's line")
 
     # fleet pause / resume (the real flag file)
-    flag = os.path.expanduser("~/.suijin/mesh/pause-swarm")
+    flag = os.path.expanduser("~/.ziso/mesh/pause-swarm")
     page.get_by_role("button", name="Pause fleet").click()
     page.wait_for_timeout(900)
     check("Pause fleet sets the fleet pause flag", os.path.exists(flag))
@@ -345,7 +345,7 @@ try:
         page.locator("[role='tab']", has_text="Journal").click()
         page.wait_for_timeout(2000)
         check("a 4,000-record journal reads its newest page", len(page.query_selector_all("[role='tabpanel'] tbody tr")) == 100)
-        page.get_by_label("Search events").fill("suijin_doctor")
+        page.get_by_label("Search events").fill("ziso_doctor")
         page.wait_for_timeout(1500)
         check("the journal can be searched", len(page.query_selector_all("[role='tabpanel'] tbody tr")) >= 0)
     check("no page errors on engagements", not errors_of(page) and not errors, (errors_of(page) + errors)[:3])
@@ -393,10 +393,10 @@ try:
     wait_for(page, "[data-chat-turn]")
     page.wait_for_timeout(3000)
     # 0's transcript folds a tool result until it is opened. A chat this journey made on disk shows
-    # it folded under the thought; one the operator made shows "Used suijin_doctor". Open whichever
+    # it folded under the thought; one the operator made shows "Used ziso_doctor". Open whichever
     # is on the page — and if neither is, only then is there nothing to open.
     opener = None
-    for name in ("Used suijin doctor", "Used suijin_doctor", "suijin_doctor"):
+    for name in ("Used ziso doctor", "Used ziso_doctor", "ziso_doctor"):
         candidate = page.get_by_text(name).first
         if candidate.count():
             opener = candidate
@@ -472,7 +472,7 @@ try:
     page.wait_for_timeout(1200)
     check("the swarm is gone from the list", page.locator("[data-panel] table tbody tr", has_text="Journey swarm").count() == 0)
     import pathlib as _p
-    check("no folder was left behind", not (_p.Path.home() / ".suijin/Targets/journey-check").exists())
+    check("no folder was left behind", not (_p.Path.home() / ".ziso/Targets/journey-check").exists())
     errors.clear()
 
     # ────────────────────────────── nav ──────────────────────────────
@@ -497,7 +497,7 @@ except BaseException:  # noqa: BLE001 — whatever happened, report it and leave
 finally:
     if own_chat:
         api(f"/api/console/sessions/{own_chat}", {}, "DELETE")  # the chat this run made goes again
-    mesh_log = os.path.expanduser("~/.suijin/mesh/gc.log")
+    mesh_log = os.path.expanduser("~/.ziso/mesh/gc.log")
     if os.path.exists(mesh_log):
         lines = open(mesh_log, errors="replace").read().splitlines()
         kept = [line for line in lines if "qa journey: mesh check" not in line]

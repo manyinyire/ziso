@@ -1,15 +1,15 @@
-# The Suijin Rebuild — server/client architecture
+# The Ziso Rebuild — server/client architecture
 
 > Ratified 2026-09-23. Adapts the opencode model (session server + subscribing
-> clients + persisted event records) to suijin's Python modular kernel.
+> clients + persisted event records) to ziso's Python modular kernel.
 
 ## Regions
 
 ```
-suijin/kernel/     the modular kernel (unchanged contract: stdlib-pure)
-suijin/server/     everything that IS the product: the runner, tools,
+ziso/kernel/     the modular kernel (unchanged contract: stdlib-pure)
+ziso/server/     everything that IS the product: the runner, tools,
                    providers, memory workers, event log, logging subprocess
-suijin/client/     the Rich TUI (rendering only — a subscriber of events,
+ziso/client/     the Rich TUI (rendering only — a subscriber of events,
                    a sender of control ops)
 ```
 

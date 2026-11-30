@@ -1,20 +1,20 @@
 # The .sj? Package Format — author guide
 
-Share suijin capabilities as single files, person-to-person: Discord, a
+Share ziso capabilities as single files, person-to-person: Discord, a
 release, a USB stick, an airgap. No code reading required on either side.
 
 ## The three kinds
 
 | Extension | Kind | Source shape | Installs to |
 |---|---|---|---|
-| `.sjm` | module pack | `manifest.json` + `main.py` (+ `skill.md`) | `~/.suijin/modules/<id>/` |
-| `.sja` | addon | bare `main.py` (zero boilerplate) | `suijin/addons/<id>/` |
-| `.sjp` | kernel plugin | `plugin.json` (+ `lib/main.py`) | `~/.suijin/modules/<id>/` (tier-gated) |
+| `.sjm` | module pack | `manifest.json` + `main.py` (+ `skill.md`) | `~/.ziso/modules/<id>/` |
+| `.sja` | addon | bare `main.py` (zero boilerplate) | `ziso/addons/<id>/` |
+| `.sjp` | kernel plugin | `plugin.json` (+ `lib/main.py`) | `~/.ziso/modules/<id>/` (tier-gated) |
 
 ## Build (author side)
 
 ```bash
-suijin pack build ./my-pack --note "What it does, from you" --author yourname
+ziso pack build ./my-pack --note "What it does, from you" --author yourname
 # -> ./built/my-pack-1.0.sjm  (+ its sha256 printed — publish both)
 ```
 
@@ -27,7 +27,7 @@ your actual code — you cannot ship an invalid manifest.
 ## Install (user side)
 
 ```bash
-suijin install headerpeek-1.0.sjm
+ziso install headerpeek-1.0.sjm
 ```
 
 The wizard shows: who built it and when, your dev note, the safety-scan

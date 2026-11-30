@@ -4,7 +4,7 @@
 
 The agent has "a pile of tools, jails, and refusals, and it learns the
 machine by crashing into it." The successful path is not the path the
-tools actually allow. Scored: single clever action 90 vs 70 (suijin
+tools actually allow. Scored: single clever action 90 vs 70 (ziso
 ahead); still working at hour three 40 vs 90; replayable finding 35 vs
 95. The blend hurts where it matters: **the agent cannot keep going.**
 
@@ -126,12 +126,12 @@ intent and stops. The TUI unchanged.
 
 - No planner-curl permission ("just three times") — that's a leak they
   wrote rules to plug
-- No shared cross-engagement log — suijin already burned
+- No shared cross-engagement log — ziso already burned
 - Class weights STAY; no asset-touch-percent replacement
-- Secrets stay out of model text ($SUIJIN_CRED_*; ARTEX stores auth
+- Secrets stay out of model text ($ZISO_CRED_*; ARTEX stores auth
   headers in traffic — we keep the redaction)
 
-## What stays (suijin's lead — do not throw out)
+## What stays (ziso's lead — do not throw out)
 
 http_replay/inject_probe/observation engine/credential redaction/
 authorization gate/box+manifest/the lab/class weights/diffs.

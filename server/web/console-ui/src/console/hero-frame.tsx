@@ -74,23 +74,23 @@ export function HeroFrame({ permissions, mode, kind, busy, readOnly, onSubmit, o
       const data = event.data as Partial<HeroToParent> | null;
       if (!data || typeof data !== "object") return;
       switch (data.type) {
-        case "suijin:hero:ready":
+        case "ziso:hero:ready":
           setReady(true);
           break;
-        case "suijin:hero:submit": {
+        case "ziso:hero:submit": {
           const submission = parseHeroSubmit(data, { permissions: latest.current.permissions, mode: latest.current.mode, kind: latest.current.kind });
           if (!submission) return;
           latest.current.onSubmit(submission);
           // The console reports the outcome through the bridge once it knows it.
           break;
         }
-        case "suijin:hero:history":
+        case "ziso:hero:history":
           latest.current.onHistory();
           break;
-        case "suijin:hero:navigate":
+        case "ziso:hero:navigate":
           if (isInternalPath(data.to)) latest.current.onNavigate(data.to);
           break;
-        case "suijin:hero:select":
+        case "ziso:hero:select":
           if (isHeroPermissions(data.permissions) && isHeroMode(data.mode) && isHeroKind(data.kind))
             latest.current.onSelect({ permissions: data.permissions, mode: data.mode, kind: data.kind });
           break;
@@ -104,7 +104,7 @@ export function HeroFrame({ permissions, mode, kind, busy, readOnly, onSubmit, o
 
   useEffect(() => {
     if (!ready) return;
-    frame.current?.contentWindow?.postMessage({ type: "suijin:hero:state", permissions, mode, kind, busy, readOnly }, window.location.origin);
+    frame.current?.contentWindow?.postMessage({ type: "ziso:hero:state", permissions, mode, kind, busy, readOnly }, window.location.origin);
   }, [ready, permissions, mode, kind, busy, readOnly]);
 
   useEffect(() => {
@@ -118,9 +118,9 @@ export function HeroFrame({ permissions, mode, kind, busy, readOnly, onSubmit, o
         } catch {
           /* private mode */
         }
-        send({ type: "suijin:hero:accepted" });
+        send({ type: "ziso:hero:accepted" });
       },
-      reject: (reason) => send({ type: "suijin:hero:rejected", reason }),
+      reject: (reason) => send({ type: "ziso:hero:rejected", reason }),
     };
     return () => {
       bridge.current = null;
@@ -130,12 +130,12 @@ export function HeroFrame({ permissions, mode, kind, busy, readOnly, onSubmit, o
   // Absolutely positioned inside a flex column: the frame can never collapse to zero height, and
   // its own document scrolls, so the console's layout is untouched.
   return (
-    <div data-suijin-hero-host="" className="relative min-h-0 flex-1">
+    <div data-ziso-hero-host="" className="relative min-h-0 flex-1">
       <iframe
         ref={frame}
         src={HERO_SRC}
         title="New chat"
-        data-suijin-hero-frame=""
+        data-ziso-hero-frame=""
         className="absolute inset-0 block h-full w-full border-0 bg-transparent"
       />
     </div>

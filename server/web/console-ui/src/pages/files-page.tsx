@@ -1,4 +1,4 @@
-/** Files — the fullscreen browser over ~/.suijin: tree on the left, a monochrome
+/** Files — the fullscreen browser over ~/.ziso: tree on the left, a monochrome
  *  code editor splitting the right half. Monochrome per the operator's ruling
  *  (2026-11-28); every button works. */
 import { useMemo, useState } from "react";
@@ -47,7 +47,7 @@ export function FilesPage() {
   const api = useBackendApi();
   const queryClient = useQueryClient();
   const { show } = useFlash();
-  const [cwd, setCwd] = useState(""); // relative to ~/.suijin; "" is the root
+  const [cwd, setCwd] = useState(""); // relative to ~/.ziso; "" is the root
   const [openTabs, setOpenTabs] = useState<{ path: string; text: string }[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -99,7 +99,7 @@ export function FilesPage() {
 
   const crumbs = useMemo(() => {
     const parts = cwd ? cwd.split("/") : [];
-    return [{ name: ".suijin", rel: "" }, ...parts.map((part, index) => ({ name: part, rel: parts.slice(0, index + 1).join("/") }))];
+    return [{ name: ".ziso", rel: "" }, ...parts.map((part, index) => ({ name: part, rel: parts.slice(0, index + 1).join("/") }))];
   }, [cwd]);
 
   const activeTab = openTabs.find((t) => t.path === active);
@@ -110,7 +110,7 @@ export function FilesPage() {
     <PageContent>
       <PageHeader
         title="Files"
-        summary="~/.suijin, in one place — engagements, targets, config, intel. Click a file and the editor splits open."
+        summary="~/.ziso, in one place — engagements, targets, config, intel. Click a file and the editor splits open."
         actions={(
           <>
             <Button type="button" size="sm" variant="secondary" onClick={() => void list.refetch()}><RefreshCw className="size-3.5" />Refresh</Button>
@@ -193,7 +193,7 @@ export function FilesPage() {
           )}
           {active && (
             <div className="flex items-center justify-between border-t border-border/60 px-3 py-1.5 text-[10px] text-muted-foreground">
-              <Mono>.suijin/{active}</Mono>
+              <Mono>.ziso/{active}</Mono>
               <span>modified <RelTime epoch={null} seconds={undefined} /> · {draft.length} chars</span>
             </div>
           )}
@@ -205,7 +205,7 @@ export function FilesPage() {
         description={deletion?.dir ? "Everything inside it goes too. This cannot be undone." : "This cannot be undone."}
         confirmLabel="Delete" tone="danger" onConfirm={() => void remove()} />
 
-      <ConfirmDialog open={mkdirOpen} onOpenChange={setMkdirOpen} title="New folder" description={`Created inside .suijin/${cwd || ""}`} confirmLabel="Create"
+      <ConfirmDialog open={mkdirOpen} onOpenChange={setMkdirOpen} title="New folder" description={`Created inside .ziso/${cwd || ""}`} confirmLabel="Create"
         onConfirm={() => {
           const name = newFolder.trim();
           if (!name) return;
